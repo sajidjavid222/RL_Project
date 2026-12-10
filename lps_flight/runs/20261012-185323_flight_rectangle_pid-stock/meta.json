@@ -1,0 +1,50 @@
+{
+  "source": "flight",
+  "mission": "rectangle",
+  "mission_name": "rectangle at 1.4 m",
+  "scored": [
+    "goto1",
+    "hold1",
+    "goto2",
+    "hold2",
+    "goto3",
+    "hold3",
+    "goto4",
+    "hold4",
+    "goto5",
+    "hold5",
+    "goto6",
+    "hold6",
+    "goto7",
+    "hold7"
+  ],
+  "controller": "pid-stock",
+  "firmware": "stock",
+  "result": "landed early: battery 3.10 V",
+  "start": [
+    2.412,
+    3.362,
+    -0.195
+  ],
+  "date": "2026-10-12T18:53:23",
+  "score": {
+    "rms": 0.1875292189288294,
+    "rms_xy": 0.17067396931718481,
+    "rms_z": 0.07770202152822979,
+    "max": 0.5087114835122866,
+    "seconds": 66.38395004199992
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TDoA2"
+}

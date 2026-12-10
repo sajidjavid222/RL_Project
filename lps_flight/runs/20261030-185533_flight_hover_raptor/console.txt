@@ -1,0 +1,10 @@
+
+---- mission start (fly_lps.py) ----
+Controller activated
+NORMAL mode 
+	 x mode: modeAbs
+	 y mode: modeAbs
+	 z mode: modeAbs
+DWM: dropped a received frame with an impossible length (165 bytes, 1 so far)
+ESTKALMAN: State out of bounds, resetting
+Controller deactivated

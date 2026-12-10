@@ -1,0 +1,17 @@
+
+---- mission start (fly_lps.py) ----
+Controller activated
+NORMAL mode 
+	 x mode: modeAbs
+	 y mode: modeAbs
+	 z mode: modeAbs
+DWM: dropped a received frame with an impossible length (302 bytes, 1 so far)
+DWM: dropped a received frame with an impossible length (302 bytes, 2 so far)
+DWM: Watchdog: DW1000 lost its configuration (CHAN_CTRL mismatch), configured again (1 so far)
+DWM: Watchdog: DW1000 lost its configuration (CHAN_CTRL mismatch), could not configure it again (error 2), retrying
+DWM: Watchdog: DW1000 lost its configuration (CHAN_CTRL mismatch), configured again (2 so far)
+DWM: Watchdog: DW1000 lost its configuration (CHAN_CTRL mismatch), could not configure it again (error 1), retrying
+DWM: Watchdog: DW1000 lost its configuration (CHAN_CTRL mismatch), could not configure it again (error 2), retrying
+DWM: Watchdog: DW1000 lost its configuration (CHAN_CTRL mismatch), configured again (4 so far)
+DWM: Watchdog: DW1000 lost its configuration (CHAN_CTRL mismatch), could not configure it again (error 1), retrying
+Controller deactivated

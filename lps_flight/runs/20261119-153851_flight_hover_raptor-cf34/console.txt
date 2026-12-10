@@ -1,0 +1,9 @@
+
+---- mission start (fly_lps.py) ----
+Controller activated
+NORMAL mode 
+	 x mode: modeAbs
+	 y mode: modeAbs
+	 z mode: modeAbs
+1710 / 1800 healthy intermediate statii, latest: PROBLEM CONTROL INTERMEDIATE TIMING_ISSUE JITTER 1.303000
+Controller deactivated

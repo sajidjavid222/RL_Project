@@ -1,0 +1,47 @@
+{
+  "source": "flight",
+  "mission": "rectangle",
+  "mission_name": "rectangle at 1.4 m",
+  "scored": [
+    "goto1",
+    "hold1",
+    "goto2",
+    "hold2",
+    "goto3",
+    "hold3",
+    "goto4",
+    "hold4",
+    "goto5",
+    "hold5",
+    "goto6",
+    "hold6",
+    "goto7",
+    "hold7"
+  ],
+  "controller": "pid-stock",
+  "firmware": "stock",
+  "result": "landed early: 0.52 m from the setpoint for 0.3 s",
+  "start": [
+    2.396,
+    3.297,
+    0.155
+  ],
+  "date": "2026-10-09T17:50:52",
+  "score": {
+    "rms": 0.15939365877310663,
+    "rms_xy": 0.14844671048516714,
+    "rms_z": 0.05805094834032018,
+    "max": 0.5314354159538703,
+    "seconds": 27.442640749999555
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_anchor_pos.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6,
+    7
+  ]
+}

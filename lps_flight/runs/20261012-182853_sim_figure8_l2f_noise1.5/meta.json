@@ -1,0 +1,35 @@
+{
+  "source": "sim",
+  "mission": "figure8",
+  "mission_name": "figure8 x1 at 1 m, 8 s/lap x1",
+  "scored": [
+    "figure8"
+  ],
+  "controller": "l2f",
+  "firmware": "sim",
+  "result": "completed",
+  "start": [
+    2.7,
+    3.36
+  ],
+  "date": "2026-10-12T18:28:54",
+  "score": {
+    "rms": 0.17116731453405132,
+    "rms_xy": 0.1657312800250722,
+    "rms_z": 0.04279477054559307,
+    "max": 0.34983763713173877,
+    "seconds": 7.960000000000891
+  },
+  "score_true": {
+    "rms": 0.1621872184705887,
+    "rms_xy": 0.14624708246253232,
+    "rms_z": 0.070117649036628,
+    "max": 0.29545131887084425,
+    "seconds": 7.960000000000891
+  },
+  "noise": 1.5,
+  "mass_scale": 1.0,
+  "yaw_error": 0.0,
+  "seed": 0,
+  "max_error": 1.0
+}

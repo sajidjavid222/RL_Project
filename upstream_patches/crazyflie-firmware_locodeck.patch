@@ -1,0 +1,629 @@
+diff --git a/src/deck/drivers/interface/locodeck.h b/src/deck/drivers/interface/locodeck.h
+index 391bb72..e415aa7 100644
+--- a/src/deck/drivers/interface/locodeck.h
++++ b/src/deck/drivers/interface/locodeck.h
+@@ -120,6 +120,9 @@ bool lpsGetLppShort(lpsLppShortPacket_t* shortPacket);
+ uint16_t locoDeckGetRangingState();
+ void locoDeckSetRangingState(const uint16_t newState);
+ 
++// Counts a received frame dropped for an impossible length; prints the 1st, 2nd, 4th, 8th, ... occurrence
++void locoDeckCountBadFrame(const int length);
++
+ extern uint8_t locoEnableEstimator;
+ 
+ // LPP Packet types and format
+diff --git a/src/deck/drivers/src/locodeck.c b/src/deck/drivers/src/locodeck.c
+index 9b54d95..0171a0e 100644
+--- a/src/deck/drivers/src/locodeck.c
++++ b/src/deck/drivers/src/locodeck.c
+@@ -53,6 +53,7 @@
+ #include "mem.h"
+ 
+ #include "locodeck.h"
++#include "usec_time.h"
+ 
+ #include "lpsTdoa2Tag.h"
+ #include "lpsTdoa3Tag.h"
+@@ -85,8 +86,9 @@
+ 
+ #define DEFAULT_RX_TIMEOUT 10000
+ 
+-// Time (ms) without received packets after which we probe the chip over SPI
+-static const uint32_t locoHealthProbeMs = 2000;
++// Time (ms) without received packets after which we probe the chip over SPI (and configure it again if it lost its
++// configuration). TDoA2 normally delivers hundreds of packets per second.
++static const uint32_t locoHealthProbeMs = 300;
+ 
+ // The anchor position can be set using parameters
+ // As an option you can set a static position in this file and set
+@@ -138,12 +140,32 @@ static SemaphoreHandle_t algoSemaphore;
+ // Liveness tracking for the positioning watchdog. chipResponding is written by
+ // uwbTask() and read by locoDeckStatus() from the supervisor task.
+ static volatile bool chipResponding = false;
+-static uint32_t lastUwbActivityTick = 0;
+ // CHAN_CTRL value captured at init. It survives mode switches but reverts to
+ // default on a chip reset (e.g. power glitch), so a mismatch means the chip
+ // has lost its configuration even though it still answers over SPI.
+ static uint32_t expectedChanCtrl = 0;
+ 
++// uwbTask runs at priority 3, above the CRTP (radio), Kalman, log and timer tasks. A failing DW1000 can keep its
++// interrupt line high or flood the task with phantom frames (1300/s seen); serviced without pause, that starved the
++// lower-priority tasks until the radio receive queue (radiolink.c) or the timer queue (timers.c) asserted. So at most
++// MAX_IRQS_PER_WAKEUP interrupts are handled per wake-up, and interrupt handling may use at most DECK_CPU_BUDGET_US of
++// time per DECK_CPU_WINDOW_US: above that, or with the line still high, uwbTask sleeps to the end of the window. The
++// time is wall-clock, so it includes the stabilizer preempting the task (1 kHz): normal TDoA2 traffic (~470 frames/s)
++// took about 4 ms per 20 ms in flight (a 4 ms budget throttled a healthy deck by ~10 %), so the budget is 10 ms.
++#define MAX_IRQS_PER_WAKEUP 2
++#define IRQ_BACKOFF_MS 5
++#define DECK_CPU_WINDOW_US 20000
++#define DECK_CPU_BUDGET_US 10000
++static uint32_t lastProbeTick = 0;
++static uint32_t irqBackoffCount = 0;
++static uint64_t deckWindowStartUs = 0;
++static uint32_t deckBusyUs = 0;
++
++// Watchdog recoveries, failed recovery attempts in a row, and received frames dropped for an impossible length
++static uint32_t reconfigCount = 0;
++static uint32_t reconfigFailures = 0;
++static uint32_t badFrameCount = 0;
++
+ // Event counters for mode-switch diagnostics
+ static uint32_t dbgRxCount = 0;
+ static uint32_t dbgTimeoutCount = 0;
+@@ -395,6 +417,9 @@ static void handleModeSwitch() {
+   }
+ }
+ 
++static int dwm1000Configure();
++static void spiSetSpeed(dwDevice_t* dev, dwSpiSpeed_t speed);
++
+ static void uwbTask(void* parameters) {
+   lppShortQueue = xQueueCreate(10, sizeof(lpsLppShortPacket_t));
+ 
+@@ -416,25 +441,71 @@ static void uwbTask(void* parameters) {
+     }
+ 
+     if (ulTaskNotifyTake(pdTRUE, waitTicks) > 0) {
+-      lastUwbActivityTick = xTaskGetTickCount();
+-      chipResponding = true;
++      const uint64_t handleStartUs = usecTimestamp();
++      if (handleStartUs - deckWindowStartUs > DECK_CPU_WINDOW_US) {
++        deckWindowStartUs = handleStartUs;
++        deckBusyUs = 0;
++      }
++      int handled = 0;
+       do{
+         xSemaphoreTake(algoSemaphore, portMAX_DELAY);
+         dwHandleInterrupt(dwm);
+         xSemaphoreGive(algoSemaphore);
+-      } while(digitalRead(GPIO_PIN_IRQ) != 0);
++        handled++;
++      } while(digitalRead(GPIO_PIN_IRQ) != 0 && handled < MAX_IRQS_PER_WAKEUP);
++      deckBusyUs += (uint32_t)(usecTimestamp() - handleStartUs);
++      const bool stillRaised = digitalRead(GPIO_PIN_IRQ) != 0;
++      if (stillRaised || deckBusyUs > DECK_CPU_BUDGET_US) {
++        // Let the lower-priority tasks run until the window ends, check the chip, and come back for anything pending
++        irqBackoffCount++;
++        lastProbeTick = 0;
++        const uint64_t nowUs = usecTimestamp();
++        const uint64_t windowEndUs = deckWindowStartUs + DECK_CPU_WINDOW_US;
++        uint32_t sleepMs = IRQ_BACKOFF_MS;
++        if (windowEndUs > nowUs && (uint32_t)((windowEndUs - nowUs) / 1000) + 1 > sleepMs) {
++          sleepMs = (uint32_t)((windowEndUs - nowUs) / 1000) + 1;
++        }
++        vTaskDelay(M2T(sleepMs));
++        if (stillRaised) {
++          xTaskNotifyGive(uwbTaskHandle);  // no new edge will come for an interrupt that is already raised
++        }
++      }
+     } else {
+-      bool probeFailed = false;
+       xSemaphoreTake(algoSemaphore, portMAX_DELAY);
+       timeout = algorithm->onEvent(dwm, eventTimeout);
+-      if ((xTaskGetTickCount() - lastUwbActivityTick) > M2T(locoHealthProbeMs)) {
+-        const bool wasResponding = chipResponding;
+-        chipResponding = (dwSpiRead32(dwm, CHAN_CTRL, NO_SUB) == expectedChanCtrl);
+-        probeFailed = wasResponding && !chipResponding;
++      xSemaphoreGive(algoSemaphore);
++    }
++
++    // Check the chip every probe interval, also while interrupts keep coming: a chip that lost its configuration can
++    // keep raising its interrupt line (or produce garbage) without ever going quiet
++    if ((xTaskGetTickCount() - lastProbeTick) > M2T(locoHealthProbeMs)) {
++      int reconfigResult = -1;  // -1: not attempted
++      lastProbeTick = xTaskGetTickCount();
++      xSemaphoreTake(algoSemaphore, portMAX_DELAY);
++      chipResponding = (dwSpiRead32(dwm, CHAN_CTRL, NO_SUB) == expectedChanCtrl);
++      if (!chipResponding) {
++        // The chip is back at its power-on registers: configure it again and restart the ranging algorithm, instead
++        // of staying deaf until the Crazyflie restarts. Retried every probe interval.
++        reconfigResult = dwm1000Configure();
++        if (reconfigResult == 0) {
++          algorithm->init(dwm);
++          timeout = algorithm->onEvent(dwm, eventTimeout);
++        } else {
++          // dwConfigure stops at the slow start-up SPI clock; a broken chip must not cost 10x more per access
++          spiSetSpeed(dwm, dwSpiSpeedHigh);
++        }
+       }
+       xSemaphoreGive(algoSemaphore);
+-      if (probeFailed) {
+-        DEBUG_PRINT("Watchdog: DW1000 lost its configuration (CHAN_CTRL mismatch)\n");
++      if (reconfigResult == 0) {
++        reconfigCount++;
++        reconfigFailures = 0;
++        if ((reconfigCount & (reconfigCount - 1)) == 0) {  // the 1st, 2nd, 4th, 8th, ... time
++          DEBUG_PRINT("Watchdog: DW1000 lost its configuration (CHAN_CTRL mismatch), configured again (%lu so far)\n",
++                      (unsigned long)reconfigCount);
++        }
++      } else if (reconfigResult > 0 && reconfigFailures++ == 0) {
++        DEBUG_PRINT("Watchdog: DW1000 lost its configuration (CHAN_CTRL mismatch), could not configure it again "
++                    "(error %d), retrying\n", reconfigResult);
+       }
+     }
+   }
+@@ -549,16 +620,10 @@ static uint8_t locoDeckStatus() {
+ 
+ /*********** Deck driver initialization ***************/
+ 
+-static void dwm1000Init(DeckInfo *info)
++// Reset the DW1000 and configure it for ranging: at start-up, and again from the watchdog in uwbTask when the chip
++// has lost its configuration. Returns 0 on success, 1 if libdw could not configure it, 2 if it stopped answering.
++static int dwm1000Configure()
+ {
+-  EXTI_InitTypeDef EXTI_InitStructure;
+-
+-  spiBegin();
+-
+-  // Init pins
+-  pinMode(CS_PIN, OUTPUT);
+-  pinMode(GPIO_PIN_IRQ, INPUT);
+-
+   // Reset the DW1000 chip. Pull-low. Not allowed to drive high.
+   pinMode(GPIO_PIN_RESET, OUTPUT);
+   digitalWrite(GPIO_PIN_RESET, 0);
+@@ -570,9 +635,7 @@ static void dwm1000Init(DeckInfo *info)
+ 
+   int result = dwConfigure(dwm);
+   if (result != 0) {
+-    isInit = false;
+-    DEBUG_PRINT("Failed to configure DW1000!\r\n");
+-    return;
++    return 1;
+   }
+ 
+   dwEnableAllLeds(dwm);
+@@ -612,12 +675,35 @@ static void dwm1000Init(DeckInfo *info)
+   // Verify the DW1000 is still responding over SPI after configuration.
+   // 0xFFFFFFFF means the chip's SPI interface is unresponsive (MISO floating).
+   if (dwSpiRead32(dwm, SYS_MASK, NO_SUB) == 0xFFFFFFFFul) {
++    return 2;
++  }
++  expectedChanCtrl = dwSpiRead32(dwm, CHAN_CTRL, NO_SUB);
++  chipResponding = true;
++  return 0;
++}
++
++static void dwm1000Init(DeckInfo *info)
++{
++  EXTI_InitTypeDef EXTI_InitStructure;
++
++  spiBegin();
++
++  // Init pins. The DW1000 drives its interrupt line (active high); the pull-down keeps it low when the chip does not
++  // (no power, in reset, a lost contact), so a dead chip cannot raise phantom interrupts
++  pinMode(CS_PIN, OUTPUT);
++  pinMode(GPIO_PIN_IRQ, INPUT_PULLDOWN);
++
++  const int result = dwm1000Configure();
++  if (result == 1) {
++    isInit = false;
++    DEBUG_PRINT("Failed to configure DW1000!\r\n");
++    return;
++  }
++  if (result == 2) {
+     DEBUG_PRINT("DWM: ERROR - DW1000 not responding after configure (SPI issue). Deck will not work.\n");
+     isInit = false;
+     return;
+   }
+-  expectedChanCtrl = dwSpiRead32(dwm, CHAN_CTRL, NO_SUB);
+-  chipResponding = true;
+ 
+   memoryRegisterHandler(&memDef);
+ 
+@@ -638,6 +724,14 @@ static void dwm1000Init(DeckInfo *info)
+   isInit = true;
+ }
+ 
++void locoDeckCountBadFrame(const int length) {
++  badFrameCount++;
++  if ((badFrameCount & (badFrameCount - 1)) == 0) {
++    DEBUG_PRINT("dropped a received frame with an impossible length (%d bytes, %lu so far)\n", length,
++                (unsigned long)badFrameCount);
++  }
++}
++
+ uint16_t locoDeckGetRangingState() {
+   return algoOptions.rangingState;
+ }
+@@ -740,6 +834,21 @@ LOG_ADD_CORE(LOG_UINT8, mode, &algoOptions.currentRangingMode)
+ 
+ STATS_CNT_RATE_LOG_ADD(spiWr, &spiWriteCount)
+ STATS_CNT_RATE_LOG_ADD(spiRe, &spiReadCount)
++
++/**
++ * @brief Times the watchdog configured the DW1000 again after it lost its configuration
++ */
++LOG_ADD(LOG_UINT32, reconfigs, &reconfigCount)
++
++/**
++ * @brief Received frames dropped for an impossible length
++ */
++LOG_ADD(LOG_UINT32, badFrames, &badFrameCount)
++
++/**
++ * @brief Times the deck task paused because the DW1000 kept its interrupt line raised or used up its processor budget
++ */
++LOG_ADD(LOG_UINT32, irqBackoff, &irqBackoffCount)
+ LOG_GROUP_STOP(loco)
+ 
+ /**
+diff --git a/src/deck/drivers/src/lpsTdoa2Tag.c b/src/deck/drivers/src/lpsTdoa2Tag.c
+index f385e1a..90d4a19 100644
+--- a/src/deck/drivers/src/lpsTdoa2Tag.c
++++ b/src/deck/drivers/src/lpsTdoa2Tag.c
+@@ -189,6 +189,13 @@ static bool rxcallback(dwDevice_t *dev) {
+   int dataLength = dwGetDataLength(dev);
+   packet_t rxPacket;
+ 
++  // A corrupted frame length (the DW1000 length field allows 1023 bytes, e.g. after a glitch on the deck) would
++  // overflow rxPacket on the stack, overwrite the return address and hard-fault the Crazyflie: drop the frame
++  if (dataLength <= 0 || dataLength > (int)sizeof(rxPacket)) {
++    locoDeckCountBadFrame(dataLength);
++    return false;
++  }
++
+   dwGetData(dev, (uint8_t*)&rxPacket, dataLength);
+   const rangePacket2_t* packet = (rangePacket2_t*)rxPacket.payload;
+ 
+diff --git a/src/deck/drivers/src/lpsTdoa3Tag.c b/src/deck/drivers/src/lpsTdoa3Tag.c
+index 62cab5b..2da19d6 100644
+--- a/src/deck/drivers/src/lpsTdoa3Tag.c
++++ b/src/deck/drivers/src/lpsTdoa3Tag.c
+@@ -273,6 +273,13 @@ static void rxcallback(dwDevice_t *dev) {
+   int dataLength = dwGetDataLength(dev);
+   packet_t rxPacket;
+ 
++  // A corrupted frame length (the DW1000 length field allows 1023 bytes, e.g. after a glitch on the deck) would
++  // overflow rxPacket on the stack, overwrite the return address and hard-fault the Crazyflie: drop the frame
++  if (dataLength <= 0 || dataLength > (int)sizeof(rxPacket)) {
++    locoDeckCountBadFrame(dataLength);
++    return;
++  }
++
+   dwGetData(dev, (uint8_t*)&rxPacket, dataLength);
+   const uint8_t anchorId = rxPacket.sourceAddress & 0xff;
+ 
+diff --git a/src/deck/drivers/src/lpsTwrTag.c b/src/deck/drivers/src/lpsTwrTag.c
+index 426428c..0e71f6e 100644
+--- a/src/deck/drivers/src/lpsTwrTag.c
++++ b/src/deck/drivers/src/lpsTwrTag.c
+@@ -26,6 +26,9 @@
+ #include <string.h>
+ #include <math.h>
+ 
++#define DEBUG_MODULE "DWM"
++#include "debug.h"
++
+ #include "lpsTwrTag.h"
+ #include "lpsTdma.h"
+ 
+@@ -106,6 +109,37 @@ NO_DMA_CCM_SAFE_ZERO_INIT static struct {
+   size_t ptr;
+ } rangingStats[LOCODECK_NR_OF_TWR_ANCHORS];
+ 
++// A failing deck chip can deliver frames that pass the length check but carry garbage: a distance computed from such
++// timestamps, or an anchor position from such a reply, threw the Kalman filter out of bounds in flight (2026-10-30)
++#define TWR_MAX_DISTANCE_M 1000.0f      // beyond this, or not a number, a distance is garbage, not an outlier
++#define TWR_MEDIAN_GATE_M 1.0f          // from the median of the anchor's recent distances
++#define TWR_MAX_ANCHOR_COORD_M 1000.0f
++#define TWR_ANCHOR_MOVE_M 0.5f          // anchors do not move: a reported position this far from the known one is garbage
++static uint32_t implausibleDistances;
++static uint32_t medianRejected;
++static uint32_t rejectedAnchorPositions;
++
++// Median of an anchor's recent distances: a few garbage values in the history do not move it, unlike the mean and the
++// spread, so one of them cannot open the outlier window for the next
++static float32_t historyMedian(const float32_t* history) {
++  static float32_t sorted[RANGING_HISTORY_LENGTH];  // static: only the deck task calls this, and its stack is small
++  for (int i = 0; i < RANGING_HISTORY_LENGTH; i++) {  // insertion sort
++    const float32_t v = history[i];
++    int j = i - 1;
++    while (j >= 0 && sorted[j] > v) {
++      sorted[j + 1] = sorted[j];
++      j--;
++    }
++    sorted[j + 1] = v;
++  }
++  return (sorted[RANGING_HISTORY_LENGTH / 2 - 1] + sorted[RANGING_HISTORY_LENGTH / 2]) / 2;
++}
++
++// Console messages for the 1st, 2nd, 4th, 8th ... occurrence only, like the deck driver's other counters
++static bool firstOrPowerOfTwo(const uint32_t count) {
++  return (count & (count - 1)) == 0;
++}
++
+ // Rangin statistics
+ static uint8_t rangingPerSec[LOCODECK_NR_OF_TWR_ANCHORS];
+ static uint8_t rangingSuccessRate[LOCODECK_NR_OF_TWR_ANCHORS];
+@@ -161,6 +195,13 @@ static uint32_t rxcallback(dwDevice_t *dev) {
+ 
+   if (dataLength == 0) return 0;
+ 
++  // A corrupted frame length (the DW1000 length field allows 1023 bytes, e.g. after a glitch on the deck) would
++  // overflow rxPacket on the stack, overwrite the return address and hard-fault the Crazyflie: drop the frame
++  if (dataLength < 0 || dataLength > (int)sizeof(packet_t)) {
++    locoDeckCountBadFrame(dataLength);
++    return 0;
++  }
++
+   packet_t rxPacket;
+   memset(&rxPacket, 0, MAC802154_HEADER_LENGTH);
+ 
+@@ -235,7 +276,18 @@ static uint32_t rxcallback(dwDevice_t *dev) {
+       tprop_ctn = ((tround1*tround2) - (treply1*treply2)) / (tround1 + tround2 + treply1 + treply2);
+ 
+       tprop = tprop_ctn / LOCODECK_TS_FREQ;
+-      state.distance[current_anchor] = SPEED_OF_LIGHT * tprop;
++      const float distance = SPEED_OF_LIGHT * tprop;
++      // Garbage timestamps: a failed ranging (ranging_complete stays false). Kept out of the estimator, the outlier
++      // statistics below and the TDMA synchronisation
++      if (!(distance > -TWR_MAX_DISTANCE_M && distance < TWR_MAX_DISTANCE_M)) {
++        implausibleDistances++;
++        if (firstOrPowerOfTwo(implausibleDistances)) {
++          DEBUG_PRINT("dropped an impossible TWR distance from anchor %d (%lu so far)\n", current_anchor,
++                      (unsigned long)implausibleDistances);
++        }
++        return 0;
++      }
++      state.distance[current_anchor] = distance;
+       state.pressures[current_anchor] = report->asl;
+ 
+       // Outliers rejection
+@@ -246,13 +298,17 @@ static uint32_t rxcallback(dwDevice_t *dev) {
+       arm_std_f32(rangingStats[current_anchor].history, RANGING_HISTORY_LENGTH, &stddev);
+       arm_mean_f32(rangingStats[current_anchor].history, RANGING_HISTORY_LENGTH, &mean);
+       float32_t diff = fabsf(mean - state.distance[current_anchor]);
++      const bool nearMedian = fabsf(historyMedian(rangingStats[current_anchor].history) - distance) < TWR_MEDIAN_GATE_M;
+ 
+       rangingStats[current_anchor].history[rangingStats[current_anchor].ptr] = state.distance[current_anchor];
+ 
+       rangingOk = true;
+ 
+-      if ((options->combinedAnchorPositionOk || options->anchorPosition[current_anchor].timestamp) &&
+-          (diff < (OUTLIER_TH*stddev))) {
++      const bool positionOk = options->combinedAnchorPositionOk || options->anchorPosition[current_anchor].timestamp;
++      if (positionOk && (diff < (OUTLIER_TH*stddev)) && !nearMedian) {
++        medianRejected++;  // what the mean-and-spread test alone would have let through (also while the history fills)
++      }
++      if (positionOk && (diff < (OUTLIER_TH*stddev)) && nearMedian) {
+         distanceMeasurement_t dist;
+         dist.distance = state.distance[current_anchor];
+         dist.x = options->anchorPosition[current_anchor].x;
+@@ -446,6 +502,22 @@ static void lpsHandleLppShortPacket(const uint8_t srcId, const uint8_t *data)
+   if (type == LPP_SHORT_ANCHORPOS) {
+     if (srcId < LOCODECK_NR_OF_TWR_ANCHORS) {
+       struct lppShortAnchorPos_s *newpos = (struct lppShortAnchorPos_s*)&data[1];
++      // Out of range, not a number, or away from the position already known: a corrupted reply (an anchor that was
++      // really moved needs a Crazyflie restart)
++      const point_t* known = &options->anchorPosition[srcId];
++      const bool inRange = fabsf(newpos->x) < TWR_MAX_ANCHOR_COORD_M && fabsf(newpos->y) < TWR_MAX_ANCHOR_COORD_M &&
++                           fabsf(newpos->z) < TWR_MAX_ANCHOR_COORD_M;
++      const bool unmoved = known->timestamp == 0 ||
++                           (fabsf(newpos->x - known->x) < TWR_ANCHOR_MOVE_M && fabsf(newpos->y - known->y) < TWR_ANCHOR_MOVE_M &&
++                            fabsf(newpos->z - known->z) < TWR_ANCHOR_MOVE_M);
++      if (!(inRange && unmoved)) {
++        rejectedAnchorPositions++;
++        if (firstOrPowerOfTwo(rejectedAnchorPositions)) {
++          DEBUG_PRINT("ignored an impossible position for anchor %d (%lu so far)\n", srcId,
++                      (unsigned long)rejectedAnchorPositions);
++        }
++        return;
++      }
+       options->anchorPosition[srcId].timestamp = xTaskGetTickCount();
+       options->anchorPosition[srcId].x = newpos->x;
+       options->anchorPosition[srcId].y = newpos->y;
+@@ -647,6 +719,18 @@ LOG_ADD(LOG_UINT8, rangingSuccessRate7, &rangingSuccessRate[7])
+  */
+ LOG_ADD(LOG_UINT8, rangingPerSec7, &rangingPerSec[7])
+ #endif
++/**
++ * @brief Distances dropped as impossible (garbage timestamps from a failing deck chip), since start-up
++ */
++LOG_ADD(LOG_UINT32, implausible, &implausibleDistances)
++/**
++ * @brief Distances kept from the estimator by the median check that the mean-and-spread test would have passed
++ */
++LOG_ADD(LOG_UINT32, medianRej, &medianRejected)
++/**
++ * @brief Anchor positions ignored as impossible, since start-up
++ */
++LOG_ADD(LOG_UINT32, badAnchorPos, &rejectedAnchorPositions)
+ LOG_GROUP_STOP(twr)
+ 
+ /**
+diff --git a/src/drivers/src/uart_syslink.c b/src/drivers/src/uart_syslink.c
+index 5cdbc6c..b8c0702 100644
+--- a/src/drivers/src/uart_syslink.c
++++ b/src/drivers/src/uart_syslink.c
+@@ -47,6 +47,7 @@
+ 
+ #define DEBUG_MODULE "U-SLK"
+ #include "debug.h"
++#include "log.h"
+ 
+ #define UARTSLK_DATA_TIMEOUT_MS 1000
+ #define UARTSLK_DATA_TIMEOUT_TICKS (UARTSLK_DATA_TIMEOUT_MS / portTICK_RATE_MS)
+@@ -95,6 +96,10 @@ static uint32_t dmaTxStreamResumedCounter;
+ static bool dmaNrfFlowControlBufferFull;
+ static uint32_t dmaSendWhileNrfBufferFull;
+ 
++// Packets from the radio chip dropped instead of asserting (CONFIG_RADIO_ASSERT_ON_COM_PROBLEM not set)
++static uint32_t rxQueueOverflows;
++static uint32_t rxChecksumErrors;
++
+ /**
+   * Configures the UART DMA. Mainly used for FreeRTOS trace
+   * data transfer.
+@@ -445,19 +450,30 @@ static void uartslkDmaRXIsr(void)
+         xQueueSendFromISR(syslinkPacketDelivery, (void *)&slp, &xHigherPriorityTaskWoken);
+       }
+     }
++#ifdef CONFIG_RADIO_ASSERT_ON_COM_PROBLEM
+     else if(!(CoreDebug->DHCSR & CoreDebug_DHCSR_C_DEBUGEN_Msk))
+     {
+       // Only assert if debugger is not connected
+       ASSERT(0); // Queue overflow
+     }
++#else
++    else
++    {
++      rxQueueOverflows++;  // the packet is dropped
++    }
++#endif
+   }
+   else
+   { // Checksum error
++#ifdef CONFIG_RADIO_ASSERT_ON_COM_PROBLEM
+     if(!(CoreDebug->DHCSR & CoreDebug_DHCSR_C_DEBUGEN_Msk))
+     {
+       // Only assert if debugger is not connected
+       ASSERT(0);
+     }
++#else
++    rxChecksumErrors++;
++#endif
+   }
+ 
+   portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+@@ -525,11 +541,15 @@ void uartslkHandleDataFromISR(uint8_t c, BaseType_t * const pxHigherPriorityTask
+     else
+     {
+       rxState = waitForFirstStart; //Checksum error
++#ifdef CONFIG_RADIO_ASSERT_ON_COM_PROBLEM
+       if(!(CoreDebug->DHCSR & CoreDebug_DHCSR_C_DEBUGEN_Msk))
+       {
+         // Only assert if debugger is not connected
+         ASSERT(0);
+       }
++#else
++      rxChecksumErrors++;
++#endif
+     }
+     break;
+   case waitForChksum2:
+@@ -543,16 +563,27 @@ void uartslkHandleDataFromISR(uint8_t c, BaseType_t * const pxHigherPriorityTask
+           xQueueSendFromISR(syslinkPacketDelivery, (void *)&slp, pxHigherPriorityTaskWoken);
+         }
+       }
++#ifdef CONFIG_RADIO_ASSERT_ON_COM_PROBLEM
+       else if(!(CoreDebug->DHCSR & CoreDebug_DHCSR_C_DEBUGEN_Msk))
+       {
+         // Only assert if debugger is not connected
+         ASSERT(0); // Queue overflow
+       }
++#else
++      else
++      {
++        rxQueueOverflows++;  // the packet is dropped
++      }
++#endif
+     }
+     else
+     {
+       rxState = waitForFirstStart; //Checksum error
++#ifdef CONFIG_RADIO_ASSERT_ON_COM_PROBLEM
+       ASSERT(0);
++#else
++      rxChecksumErrors++;
++#endif
+     }
+     rxState = waitForFirstStart;
+     break;
+@@ -646,3 +677,17 @@ void uartSyslinkDumpDebugProbe() {
+   DEBUG_PRINT("STM dmaTxStreamResumedCounter: %ld\n", dmaTxStreamResumedCounter);
+   DEBUG_PRINT("STM dmaSendWhileNrfBufferFull: %ld\n", dmaSendWhileNrfBufferFull);
+ }
++
++/**
++ * Packets from the radio chip dropped instead of asserting, since start-up
++ */
++LOG_GROUP_START(syslink)
++/**
++ * @brief Dropped because the syslink receive queue was full
++ */
++LOG_ADD(LOG_UINT32, rxDropped, &rxQueueOverflows)
++/**
++ * @brief Dropped because of a checksum error
++ */
++LOG_ADD(LOG_UINT32, chksumErr, &rxChecksumErrors)
++LOG_GROUP_STOP(syslink)
+diff --git a/src/hal/src/Kconfig b/src/hal/src/Kconfig
+index aaf0e97..a5d5b21 100644
+--- a/src/hal/src/Kconfig
++++ b/src/hal/src/Kconfig
+@@ -50,4 +50,16 @@ config RADIO_ACTIVITY_TIMEOUT_MS
+       Timeout in milliseconds since the last radio packet was received
+       before the radio is considered inactive.
+ 
++config RADIO_ASSERT_ON_COM_PROBLEM
++  bool "Assert on radio communication problem"
++  default y
++  help
++      In case of any radio communication problem, such as queue overflow
++      or checksum error, assert. This is often a sign of a overloaded system.
++      Since the assert will make the Crazyflie cut power to the motors,
++      this might not always be wanted and it might be better to
++      sactifice communcation.
++      (Backported from bitcraze/crazyflie-firmware#1690. When not set, the
++      dropped packets are counted in syslink.rxDropped / syslink.chksumErr.)
++
+ endmenu
+diff --git a/src/hal/src/radiolink.c b/src/hal/src/radiolink.c
+index 8fe7fee..17be13a 100644
+--- a/src/hal/src/radiolink.c
++++ b/src/hal/src/radiolink.c
+@@ -69,6 +69,7 @@ static bool isConnected;
+ static uint32_t lastPacketTick;
+ static uint16_t count_rx_broadcast;
+ static uint16_t count_rx_unicast;
++static uint16_t count_rx_dropped;
+ 
+ static volatile P2PCallback p2p_callback;
+ 
+@@ -167,9 +168,13 @@ void radiolinkSyslinkDispatch(SyslinkPacket *slp)
+   else if (slp->type == SYSLINK_RADIO_RAW)
+   {
+     slp->length--; // Decrease to get CRTP size.
+-    // Assert that we are not dropping any packets
+-    ASSERT(xQueueSend(crtpPacketDelivery, &slp->length, 0) == pdPASS);
+-    ++count_rx_unicast;
++    // A full queue means the CRTP receive task has fallen behind (e.g. starved by a failing Loco deck). Asserting here
++    // halted the Crazyflie in flight; dropping the packet only loses one setpoint or keep-alive (logged as rxDropped)
++    if (xQueueSend(crtpPacketDelivery, &slp->length, 0) == pdPASS) {
++      ++count_rx_unicast;
++    } else {
++      ++count_rx_dropped;
++    }
+     ledseqRun(&seq_linkUp);
+     // If a radio packet is received, one can be sent
+     if (xQueueReceive(txQueue, &txPacket, 0) == pdTRUE)
+@@ -297,4 +302,8 @@ LOG_ADD_CORE(LOG_UINT16, numRxBc, &count_rx_broadcast)
+  * Note that this is only 16 bits and overflows. Use overflow correction on the client side.
+  */
+ LOG_ADD_CORE(LOG_UINT16, numRxUc, &count_rx_unicast)
++/**
++ * @brief Number of unicast radio packets dropped because the CRTP receive queue was full
++ */
++LOG_ADD(LOG_UINT16, rxDropped, &count_rx_dropped)
+ LOG_GROUP_STOP(radio)

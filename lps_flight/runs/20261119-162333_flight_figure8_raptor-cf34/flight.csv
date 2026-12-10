@@ -1,0 +1,1 @@
+t,phase,ref_x,ref_y,ref_z,ref_vx,ref_vy,ref_vz,est_x,est_y,est_z,est_vx,est_vy,est_vz,roll,pitch,yaw,vbat,varPX,varPY,varPZ,m1,m2,m3,m4,ctrl_tx,ctrl_ty,ctrl_tz,sm,link_q,ack_age,down_pps,lps_rx,lps_est,deck_spi,deck_reconfigs,deck_bad_frames,deck_irq_backoff,radio_rx_dropped,twr_implausible,twr_median_rej,twr_bad_anchor_pos,syslink_rx_dropped,syslink_checksum_errors

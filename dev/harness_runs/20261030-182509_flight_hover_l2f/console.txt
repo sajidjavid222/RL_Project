@@ -1,0 +1,5 @@
+SYS: Crazyflie 2.1 is up and running!
+Checkpoint: l2f-paper/2023_10_25_15_52_51_d+o+a+r+h+c+f+w+e-_001_actor_000000003000000
+RLtools controller test, abs diff: 0.000001
+
+---- mission start (fly_lps.py) ----

@@ -1,0 +1,991 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[section]{placeins}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\makeatletter\newcommand{\tabin}[1]{\@@input #1 }\makeatother
+\newcommand{\cf}{RAPTOR-CF34}
+\newcommand{\prev}{previous RAPTOR}
+\newcommand{\Prev}{Previous RAPTOR}
+\definecolor{pidc}{HTML}{8C8C8C}
+\definecolor{prevc}{HTML}{4472C4}
+\definecolor{cfc}{HTML}{ED7D31}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{3em}
+\makeatletter
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{14pt plus 2fil}\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{\textbf{Retraining a Quadrotor Foundation Policy for One Drone:\\
+RAPTOR-CF34 on a 34\,g Crazyflie with UWB Positioning}\\[4pt]
+\large Technical report}
+\author{Sajid Javid (PhD24002) \and Afreen Aijaz (PhD25120) \and Pradyuman Thakur (PhD25028) \and Ashutosh Bhardwaj (2024135)\\[4pt]
+Indraprastha Institute of Information Technology Delhi (IIIT Delhi)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+RAPTOR is a published foundation policy for quadrotor control: one recurrent network with 2,084 parameters, distilled from
+1,000 reinforcement-learning teachers, that flies drones from 32\,g to 2.4\,kg without retraining. We flew it on a 34.23\,g
+Crazyflie~2.1 that positions itself with ultra-wideband (UWB) radio ranging instead of motion capture, and asked whether
+retraining it with the same method, on drones and inputs that match ours, lowers its tracking error. The retrained policy,
+\cf{}, keeps RAPTOR's method and network. Only its training data changes: 96 soft actor-critic teachers built around the
+measured drone (thrust-to-weight 1.25--2.2, the measured motor imbalance, four reference paths), and a student that sees the
+tracking error our firmware computes, with sensor noise and a heading-estimate error. On real flights, using the best two
+completed runs per mission, \cf{} had an RMS error of 8.9, 12.8, 20.9 and 12.3\,cm in the hover, rectangle, figure-8 and helix
+missions. For the \prev{} the figures were 15.6, 14.5, 27.1 and 11.2\,cm, and for the stock PID controller 15.0, 18.5, 47.1
+and 35.1\,cm. The clearest gain is in height: the \prev{} sat 6--12\,cm below its setpoint, while \cf{}'s height error was 2.9--3.9\,cm
+RMS. Both RAPTOR policies trail the moving figure-8 setpoint by 0.17--0.20\,s, and the PID controller by about 0.6\,s. Removing
+this lag cuts the sideways figure-8 error by about two thirds for the PID controller and by 26--30\,\% for the RAPTOR policies. The size of the gap needs care. Two runs per cell is a small sample, errors are measured
+against the onboard UWB estimate rather than ground truth, and battery level is a confound: \cf{}'s best figure-8 runs had a
+much fuller battery, and at a low battery its figure-8 error was no better than the \prev{}'s.
+\end{abstract}
+
+\tableofcontents
+\vspace{6pt}
+
+%=====================================================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Learned low-level controllers map the drone's state directly to rotor commands. They can now be trained in simulation in seconds
+\cite{l2f} and generalised across very different airframes \cite{raptor}. RAPTOR \cite{raptor} goes furthest: a single recurrent
+student, distilled from 1,000 teachers each trained on a different simulated quadrotor, adapts to the drone it is flying from its
+own recent observations. Its authors flew it zero-shot on ten real quadrotors, with motion-capture positioning.
+
+Our platform differs from that setting in four ways that matter for control:
+\begin{itemize}
+  \item \textbf{A light, weak drone.} It weighs 34.23\,g as flown. Its thrust-to-weight ratio (T/W) is only about 1.25--1.8 and
+        falls as the battery drains, because the firmware maps the policy output to motor PWM with no battery compensation.
+  \item \textbf{Uneven motors.} Measured thrust per motor is 0.94, 1.10, 0.94 and 1.02 of the mean.
+  \item \textbf{Noisy positioning.} Position comes from the Loco Positioning System, UWB ranging to eight fixed anchors fused by
+        the onboard Kalman filter \cite{mueller2015,bitcrazelps}, not from motion capture. It has centimetre-level noise and slow drift.
+  \item \textbf{Moving setpoints.} Three of our four missions stream a moving setpoint, and our firmware passes the policy the
+        error to that setpoint, not the plain position and velocity the published student was trained on.
+\end{itemize}
+
+\paragraph{Problem.} We want a learned controller that keeps the drone as close to its setpoint as possible, using only the onboard
+UWB estimate, across four missions (hover, rectangle, figure-8, helix). It must be robust to the variation above: drone parameters,
+battery state, sensor noise and heading error, and moving references. We measure tracking error as the RMS 3-D distance between
+the onboard position estimate and the setpoint (Section~\ref{sec:metric}).
+
+\paragraph{Research questions.}
+\begin{description}[leftmargin=1.2cm,labelwidth=1cm]
+  \item[RQ1] How well does the published RAPTOR policy track on this drone and positioning system?
+  \item[RQ2] Does retraining the same method on drones and inputs that match ours (\cf{}) reduce the error?
+  \item[RQ3] How do both compare with the Crazyflie's stock PID controller?
+\end{description}
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item \cf{}: RAPTOR's two-stage pipeline (SAC teachers, then distillation into a 2,084-parameter GRU student) retrained around a
+        measured model of one drone. It uses 96 teachers instead of 1,000, and the student sees tracking-error inputs, sensor noise
+        and a heading error (Section~\ref{sec:cf34}). Two upstream bugs are fixed along the way.
+  \item A simulation study on a model of this drone driven by our real flight script. It covers thrust-to-weight, noise and yaw
+        robustness, recovery from tilts up to 90\textdegree{} and an error budget (Section~\ref{sec:sim}).
+  \item A real-flight comparison of three controllers on four missions with UWB positioning. It includes a per-axis breakdown,
+        height bias, setpoint lag, the battery confound and an account of every attempted flight (Section~\ref{sec:real}).
+\end{enumerate}
+
+%=====================================================================================================
+\section{Background}
+\label{sec:background}
+
+\subsection{Learning to Fly in Seconds (L2F)}
+L2F \cite{l2f} trains an end-to-end quadrotor controller with TD3 \cite{td3}. It uses an asymmetric actor-critic \cite{pinto2018}, in
+which the critic sees privileged state such as rotor speeds that the actor does not, together with a reward curriculum. Training
+takes about 18\,s (roughly 300,000 environment steps) on a laptop, in a fast simulator written in the RLtools library \cite{rltools}.
+The policy takes position, orientation, velocity, angular velocity and recent actions and outputs four rotor-speed setpoints; it was
+flown on one 27\,g Crazyflie. The L2F simulator, which integrates rigid-body dynamics with RK4 at 100\,Hz, with first-order motor
+response and a quadratic thrust curve, is the simulator used for every policy in this report.
+
+\subsection{RAPTOR: a foundation policy for quadrotor control}
+RAPTOR \cite{raptor} trains 1,000 teachers with soft actor-critic (SAC) \cite{sac,sac2}, one per sampled quadrotor. It then distils
+them by imitation into a single recurrent student, a GRU \cite{gru} network with 2,084 parameters. Because the student never sees the
+drone's parameters, its recurrent memory must infer them from the recent history of states and actions. This in-context adaptation
+lets one network fly drones from 32\,g to 2.4\,kg zero-shot. The paper reports a tracking RMSE of 0.07--0.19\,m (mean 0.11\,m) on
+ten real quadrotors with motion-capture positioning. The distillation is on-policy imitation in the style of DAgger \cite{dagger}:
+after a few rounds of behaviour cloning, the student flies and the teachers label the states it visits.
+
+\subsection{Positioning: motion capture versus UWB}
+\label{sec:lps}
+Table~\ref{tab:positioning} summarises the difference between RAPTOR's experiments and ours. The Loco Positioning System has three
+ranging modes. In two-way ranging (TWR) the drone ranges each anchor in turn. In TDoA2 it listens to time differences between up to
+8 anchors. TDoA3 supports more anchors at lower accuracy. Because our errors are measured against this noisy estimate, they are not
+directly comparable with RAPTOR's motion-capture RMSE.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Positioning in the RAPTOR paper and in this work.}
+\label{tab:positioning}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.9cm} L}
+\toprule
+ & Motion capture & Loco Positioning System (UWB) \\
+\midrule
+Used by & RAPTOR's real flights \cite{raptor} & Every real flight in this work \\
+How it works & Cameras track markers on the drone & UWB ranging between the drone's Loco deck (DWM1000 module) and fixed anchors; the onboard Kalman filter fuses ranges with the IMU \cite{mueller2015} \\
+Accuracy & Sub-centimetre & About 10\,cm \cite{bitcrazelps}, with outliers from multipath and non-line-of-sight paths \\
+Our setup & --- & 8 anchors; TWR for both RAPTOR policies, TDoA2 for the stock PID flights \\
+Measured on our flights & --- & Kalman position $\sigma \approx 4.9$\,cm in TWR and 3.5\,cm in TDoA2. Noise fitted to TWR logs: slow drift 4/4/5\,cm, white noise 0.8/0.8/1.4\,cm ($x/y/z$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%=====================================================================================================
+\section{Experimental setup}
+\label{sec:setup}
+
+\subsection{Drone}
+The drone is a Crazyflie~2.1 with the Loco Positioning deck and a 350\,mAh battery, weighing 34.23\,g as flown. Its four motors
+produce 0.94, 1.10, 0.94 and 1.02 of the mean thrust, estimated from each motor's share of the command in hover. Both RAPTOR policies
+run onboard at 100\,Hz on the STM32F405 in otherwise identical firmware images; only the weights differ. We checked that the flashed
+\cf{} weights match the trained file: the largest output difference over a 500-step test was $3.6\times10^{-7}$.
+
+The RAPTOR firmware maps the policy output linearly to motor PWM, without battery compensation, so the available thrust falls as
+the battery sags. From hover logs, T/W is about 1.9 at 3.7\,V in flight, 1.3 at 3.2\,V and 1.2 at 3.0\,V. The stock PID path does
+compensate for battery voltage. Battery level is therefore the main confound in the real-flight comparison
+(Section~\ref{sec:battery}).
+
+\subsection{Lab and positioning system}
+Figure~\ref{fig:lab} shows the lab from above. The eight anchors form two layers: four on the floor at 0.30\,m and four near the
+ceiling at 2.52--2.64\,m. Their positions are listed in Appendix~\ref{app:anchors}. The flight script enforces a geofence 0.5\,m
+inside the anchor box: $x\in[0.5, 4.54]$\,m, $y\in[1.5, 5.3]$\,m and height up to 1.5\,m. Across all 173 real flights of the project,
+the take-off point had a median of $(2.42, 3.37)$\,m, so every mission was flown near the centre of the anchor box.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/lab_layout.pdf}
+\caption{Top view of the lab in the LPS frame: the eight UWB anchors (ceiling and floor layers, with their heights), the geofence,
+all 173 take-off points, and the three moving missions drawn around the median take-off point.}
+\label{fig:lab}
+\end{figure}
+
+\subsection{Controllers}
+\begin{itemize}
+  \item \textbf{Stock PID}: the Crazyflie firmware's default cascaded PID controller, flown in TDoA2.
+  \item \textbf{\Prev{}}: the published foundation policy, checkpoint \nolinkurl{logs/2025-04-19_16-16-17}, flown in TWR. It was not
+        trained for this drone.
+  \item \textbf{\cf{}}: the same method and network, retrained by us for this drone on 6~November 2026, checkpoint
+        \nolinkurl{logs/raptor-cf34-20261106}, flown in TWR.
+\end{itemize}
+The two RAPTOR policies share ranging mode, firmware and missions, so their comparison is the cleanest. The PID controller flew in a
+different ranging mode, which adds a second difference to that comparison. Other configurations flown during the project (the L2F
+policy, and RAPTOR in TDoA2) are outside the scope of this report.
+
+\subsection{Missions}
+All missions are generated by the same flight code and streamed as setpoints to every controller (Figure~\ref{fig:missions},
+Table~\ref{tab:missions}). Each one starts and ends on the floor at the take-off point, with a 1.5\,s spin-up, a slow climb and a slow
+landing that are never scored.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/missions.pdf}
+\caption{The four missions as generated by the flight code, relative to the take-off point (black dot). Teal: scored setpoints;
+grey: climb and descent; light grey: shadow on the floor.}
+\label{fig:missions}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Missions. ``Scored'' is the part of the flight over which the error is computed.}
+\label{tab:missions}
+\begin{tabularx}{\linewidth}{l L r r r}
+\toprule
+Mission & Geometry & Scored & Total & Peak speed \\
+\midrule
+Hover & 1\,m above the take-off point for 20\,s & 20\,s & 37\,s & 0 \\
+Rectangle & 1\,$\times$\,1\,m at 1\,m; 7 moves of 3\,s with 1\,s holds & 28\,s & 50\,s & 0.73\,m/s \\
+Figure-8 & One 8\,s lap at 1\,m, $x\in[-1,1]$\,m, $y\in[-0.54,0.54]$\,m & 8\,s & 32\,s & 1.34\,m/s \\
+Helix & Radius 0.5\,m, from 0.5 to 1.3\,m in two 8\,s turns & 18\,s & 40.5\,s & 0.40\,m/s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Metric and run selection}
+\label{sec:metric}
+For a flight with scored samples $k=1,\dots,K$ at times $t_k$, onboard position estimate $\hat{\mathbf p}_k$ and setpoint
+$\mathbf p^{\mathrm{ref}}_k$, the tracking error is the time-weighted RMS distance
+\begin{equation}
+  e_{\mathrm{RMS}} = \sqrt{\frac{\sum_k \Delta t_k\,\lVert \hat{\mathbf p}_k - \mathbf p^{\mathrm{ref}}_k \rVert^2}{\sum_k \Delta t_k}},
+\end{equation}
+reported in cm. Restricting the norm to $x,y$ or to $z$ gives the sideways and height errors used in Section~\ref{sec:axes}.
+
+For each controller and mission, we report the mean of the two completed runs with the lowest error (``best two completed runs''),
+with both RAPTOR policies in TWR and the PID controller in TDoA2. A run counts as completed when it finished its scored part. Run
+\texttt{20261202-182300} (\prev{}, rectangle) is counted as completed and scored over the 22.7\,s before its telemetry froze, by the
+rule we adopted for the results table; it is marked $\ddagger$ wherever it appears. Every completed run, selected or not, is listed
+in Appendix~\ref{app:runs}, and every attempt is accounted for in Section~\ref{sec:outcomes}.
+
+%=====================================================================================================
+\section{Method}
+\label{sec:method}
+
+Both RAPTOR policies come from the same two-stage method: train one teacher per simulated drone with SAC, then distil all teachers
+into one recurrent student. This section describes the shared method (Sections~\ref{sec:mdp}--\ref{sec:student}), why we
+retrained (Section~\ref{sec:why}), and what \cf{} changes (Section~\ref{sec:cf34}).
+
+\subsection{RL formulation}
+\label{sec:mdp}
+Table~\ref{tab:mdp} defines the Markov decision process. Because the previous action is part of the observation, the penalty on
+action changes keeps the reward Markov.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Problem formulation shared by both RAPTOR policies.}
+\label{tab:mdp}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.1cm} L}
+\toprule
+Element & Definition \\
+\midrule
+Simulator & L2F quadrotor model at 100\,Hz: RK4 rigid-body dynamics, first-order motor response, quadratic thrust curve. Drone parameters are fixed within a teacher and differ across teachers. No floor, no battery sag, no estimator delay. \\
+Action & $\mathbf a\in[-1,1]^4$, one value per rotor, mapped linearly to a rotor-speed setpoint; on the drone, mapped linearly to motor PWM. \\
+Teacher observation (26) & Position error 3, rotation matrix 9, velocity error 3, angular velocity 3, previous action 4, rotor speeds 4; the true, noise-free state. \\
+Student observation (22) & The same without rotor speeds. \\
+Reward per step & $r = 1.5 - \lVert \mathbf e_p \rVert - 0.1\,e_R - \sum_{i=1}^{4} (a_i - a_i^{\mathrm{prev}})^2$, with $\mathbf e_p$ the position error and $e_R$ the orientation error. \\
+Termination & Reward $-100$ and the episode ends if speed exceeds 2\,m/s, rotation rate exceeds 35\,rad/s, or the position error exceeds its limit (1\,m for \cf{}; $20\times$ the rotor distance for the \prev{}). \\
+Episode and start & 500 steps (5\,s). 10\,\% of episodes start at rest on the setpoint; the rest start with random offsets in position, velocity, tilt and spin. \\
+Discount & $\gamma=0.99$. The best possible undiscounted return is $1.5\times500=750$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Stage 1: teachers}
+\label{sec:teachers}
+Each teacher is a SAC agent \cite{sac,sac2} trained on one fixed simulated drone. SAC maximises the expected return plus the entropy
+of the policy,
+\begin{equation}
+  J(\pi) = \mathbb E_\pi\Big[\sum_t \gamma^t \big(r_t + \alpha\,\mathcal H(\pi(\cdot\mid s_t))\big)\Big],
+\end{equation}
+with the temperature $\alpha$ tuned automatically towards a target entropy of $-2$. The actor is an MLP with three hidden layers of 64
+ReLU units that outputs a squashed Gaussian over the four rotor commands. Two Q-networks with three hidden layers of 256 units, with
+Polyak-averaged targets ($\tau=0.005$), form the critic. The critic is updated every step and the actor every second step, from
+batches of 128 drawn from a replay buffer that keeps every step. Adam uses a learning rate of $3\times10^{-4}$ ($1\times10^{-4}$ for
+$\alpha$), and updates start after 10,000 steps. Each teacher keeps the checkpoint with the best evaluation return. Teachers see the
+privileged 26-dimensional observation, including rotor speeds, in the spirit of asymmetric actor-critic training \cite{pinto2018}.
+
+\subsection{Stage 2: student distillation}
+\label{sec:student}
+The student is a Dense(16, ReLU) $\rightarrow$ GRU(16) $\rightarrow$ Dense(4) network with 2,084 parameters, the same in both RAPTOR
+policies. It sees the 22-dimensional observation without rotor speeds. Its recurrent state is what lets one network adapt to the drone
+it is flying. Algorithm~\ref{alg:distill} gives the distillation loop.
+
+\begin{algorithm}[!htbp]
+\caption{Distilling the student (one round per iteration)}
+\label{alg:distill}
+\begin{algorithmic}[1]
+\For{round $n = 1,\dots,N$}
+  \For{each teacher $i$ and its drone $\theta_i$}
+    \State Roll out episodes on drone $\theta_i$; the \textbf{teacher} acts if $n\le 10$ (behaviour cloning), otherwise the \textbf{student} acts (DAgger \cite{dagger})
+    \State Label every visited state with teacher $i$'s deterministic action $\mu_i(s)$, computed from the true state
+  \EndFor
+  \State Train the student on this round's data only: MSE to the labels over whole 500-step sequences (BPTT), batch 64, Adam $1\times10^{-4}$
+  \State Evaluate the student on all teachers' drones; keep it if its mean return is the best so far
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Steady-state offset correction.} Before distillation, each teacher is evaluated, and its mean position error over steps
+250--500 is stored as a per-teacher steady-state offset. During distillation this offset is subtracted from the student's position
+input, so a teacher's small residual bias is not taught to the student as a target.
+
+\subsection{Why retrain: the previous training range and this drone}
+\label{sec:why}
+The \prev{}'s teachers cover a very wide range of drones (Table~\ref{tab:teachers}, Figure~\ref{fig:teachers}, left). Their mass runs
+from 20\,g to 5\,kg (median 885\,g) and their T/W from 1.5 to 5 (median 3.2). Only 16 of the 1,000 resemble this drone (T/W below 2
+and mass below 50\,g). This drone flies at a T/W of about 1.25--1.8, largely below that range. The published training also never
+included:
+\begin{itemize}
+  \item uneven motors (every teacher had four equal motors);
+  \item noise on the student's inputs;
+  \item an error in the heading estimate;
+  \item a moving setpoint as our firmware presents it: the published student's inputs were plain position and velocity, not the
+        tracking error our firmware computes.
+\end{itemize}
+In our first flights the \prev{} showed two symptoms consistent with these gaps. It held a steady height offset of 6--12\,cm below the
+setpoint, and it lagged about 0.2\,s behind the moving figure-8 setpoint (Section~\ref{sec:real}).
+
+\subsection{RAPTOR-CF34: what changed}
+\label{sec:cf34}
+
+\paragraph{Teachers.} Table~\ref{tab:teachers} compares the teacher distributions. \cf{}'s 96 teachers are built around the measured
+drone:
+\begin{itemize}
+  \item mass 34.23\,g $\pm$\,2\,\%;
+  \item T/W stratified over 1.25--2.2 (realised 1.255--2.200, median 1.72);
+  \item motor imbalance: half the teachers have the measured imbalance $\pm$\,4\,\%, half a random one $\pm$\,10\,\%;
+  \item inertia, torque constants, rotor tilt and motor time constants varied around the Crazyflie model;
+  \item four reference paths, 24 teachers each: hover, our demo figure-8, the same figure-8 rotated by 90\textdegree, and a smaller
+        figure-8 with height changes.
+\end{itemize}
+The maximum starting tilt depends on T/W: 30\textdegree{} below 1.4, 45\textdegree{} below 1.6, otherwise 60\textdegree. Lap times are
+6.5--10\,s (9--12\,s below T/W 1.4), so the weakest drones are not asked for turns they cannot fly. Each teacher trained for 500,000
+steps, 48 million steps in total, four at a time on a MacBook Air M2 (8\,GB), in 5\,h\,16\,min.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Teacher distributions. The \prev{} column comes from the current upstream code and the checkpoint's metadata, not from a
+log of its April 2025 training run.}
+\label{tab:teachers}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{4.4cm} L}
+\toprule
+Teacher setting & \Prev{} & \cf{} \\
+\midrule
+Mass & 20\,g -- 5\,kg (median 885\,g) & 34.23\,g $\pm$\,2\,\% (33.5--34.9\,g) \\
+Thrust-to-weight & 1.5 -- 5 (median 3.2) & 1.25 -- 2.2, stratified (median 1.72) \\
+Motor balance & All four equal & Half: measured imbalance $\pm$\,4\,\%; half: random $\pm$\,10\,\% \\
+Inertia & Very wide & Crazyflie model $\times$\,1.0--1.4 (roll, pitch), $\times$\,1.0--1.3 (yaw) \\
+Rotor torque constant & 0.005 -- 0.05 & $4.665\times10^{-3}$ $\pm$\,20\,\%, $\pm$\,10\,\% per rotor; rotor tilt up to about 2\textdegree \\
+Motor response & Rise 30--100\,ms, fall 30--300\,ms & Rise 42--72\,ms, fall 175--299\,ms \\
+Random push & 0.005--18.6\,\% of weight (median 2.8\,\%) & 2\,\% of weight \\
+Teachers $\times$ steps & 1,000 $\times$ 1\,M (1 billion) & 96 $\times$ 500\,k (48 million) \\
+Starting tilt & Up to 90\textdegree & Up to 30\textdegree, 45\textdegree{} or 60\textdegree, by T/W \\
+Start offset & $\pm$\,0.29 to $\pm$\,2.3\,m (scaled to size), $\pm$\,1\,m/s, $\pm$\,1\,rad/s & $\pm$\,0.3\,m, $\pm$\,0.5\,m/s, $\pm$\,1\,rad/s \\
+Reference paths & One rotated figure-8 in the current upstream code (April 2025 run unconfirmed) & Hover; demo figure-8; rotated figure-8; small figure-8 with height changes; ramp-in 0--2\,s \\
+Position limit & $20\times$ rotor distance & 1\,m \\
+Compute & Upstream & MacBook Air M2, 5\,h\,16\,min \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/teachers.pdf}
+\caption{Left: thrust-to-weight range of the two teacher populations against this drone's range in flight (shaded). \cf{} teachers
+are jittered vertically by reference path. Right: each \cf{} teacher's mean return logged at its last training step (500\,k),
+against its T/W, grouped by motor imbalance. The kept checkpoint is the one with the best evaluation return
+(Table~\ref{tab:teacherres}).}
+\label{fig:teachers}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{\cf{} teachers' results at their kept checkpoints: mean evaluation return (upper bound 750) and the share of evaluation
+episodes that ended early.}
+\label{tab:teacherres}
+\begin{tabular}{lrrr}
+\toprule
+Reference path & $n$ & Return & Ended early \\
+\midrule
+Hover & 24 & 682.3 & 0\,\% \\
+Demo figure-8 & 24 & 621.2 & 0.9\,\% \\
+Rotated figure-8 & 24 & 637.0 & 0.2\,\% \\
+Small figure-8 with height changes & 24 & 651.8 & 1.1\,\% \\
+\midrule
+All & 96 & 648.1 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All 96 teachers passed the pipeline's acceptance threshold (return 300). The 15 teachers below T/W 1.4 averaged 635.7, so even the
+weakest drones were learned. At the last training step, returns ranged from 389 to 695 (mean 620.5; Figure~\ref{fig:teachers}, right).
+The return at the last step is noisier than the best-checkpoint evaluation (mean 620.5 against 648.1), which is why the
+best checkpoint is the one kept.
+
+\paragraph{Student.} Table~\ref{tab:student} lists the distillation changes. The student's position and velocity inputs are the error
+to the moving setpoint, computed as in our firmware. Each step adds noise to the inputs (position 0.7\,cm, velocity 3\,cm/s,
+orientation 0.01, gyro 0.05\,rad/s), and each episode has a heading-estimate error of up to $\pm$10\textdegree, with the teacher
+labels rotated to match. The steady-state offset correction is applied only on axes where the reference does not move: on a moving
+axis, the mean error over the last half of an episode is lag, not a steady bias, and subtracting it would distort the student's
+position input.
+
+We also fixed two problems in the upstream training code. A missing optimiser initialisation produced NaN after the first step, and
+one teacher below the acceptance threshold aborted the whole run (it is now kept and reported).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Student distillation settings.}
+\label{tab:student}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.6cm} L}
+\toprule
+Setting & \Prev{} & \cf{} \\
+\midrule
+Rounds & 1,000 & 400 (82\,min) \\
+Episodes per round & About 10,000 & 9,024 (94 per teacher) \\
+Position, velocity inputs & Plain position and velocity & Error to the moving setpoint, as computed by the firmware \\
+Input noise & None & Per step: position 0.7\,cm, velocity 3\,cm/s, orientation 0.01, gyro 0.05\,rad/s \\
+Heading-estimate error & None & $\pm$\,10\textdegree{} per episode; teacher labels rotated to match \\
+Teacher labels & --- & From the true, noise-free state \\
+Steady-offset correction & All axes & Only axes where the reference is not moving \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/student_curve.pdf}
+\caption{\cf{} distillation. Left: mean return per round over the 96 teachers' drones (dotted line: the bound of 750). The
+teachers fly the first 10 rounds; the student's first own flights crash within 0.5\,s (return $-56$). Right: imitation loss.}
+\label{fig:student}
+\end{figure}
+
+Figure~\ref{fig:student} shows the distillation. With the teachers flying, the round return was about 648. The student's first own
+flights crashed within half a second (return $-56$), after which DAgger raised its return to about 600 within roughly 50 rounds. The
+best student, kept as \cf{}, reached 644.8 at round 304 of 400, against the teachers' mean of about 648. In training, 1.3\,\% of its
+episodes ended early; this was measured on the training drones, not on held-out ones.
+
+%=====================================================================================================
+\section{Results in simulation}
+\label{sec:sim}
+
+\subsection{Test harness}
+Before flying, both policies were tested in a simulator built around the real flight script. It uses the same missions, safety
+limits, firmware warm-up and output clipping, on a model of this drone (34.23\,g with the measured motor imbalance). The policy flies
+on a simulated LPS estimate rather than the true state, with noise fitted to our TWR logs (Table~\ref{tab:noise}). A flight passes if
+it finishes the route, never tilts past 60\textdegree, and touches down at under 2\,m/s. Errors in this section are measured against
+the \emph{true} simulated position.
+
+\textbf{Caveat:} this is the physics engine and drone model \cf{} trained on, so it favours \cf{}. The slow position drift was not
+in training, so that part is a fair test of generalisation.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Simulated LPS noise, fitted to our real TWR flight logs.}
+\label{tab:noise}
+\begin{tabular}{ll}
+\toprule
+Component & Value ($x/y/z$ where given) \\
+\midrule
+Slow position drift & 4 / 4 / 5\,cm, 5\,s time constant \\
+Position white noise & 0.8 / 0.8 / 1.4\,cm \\
+Velocity noise & 3\,cm/s, plus a slow 2\,cm/s \\
+Attitude noise & 0.3\textdegree \\
+Gyro noise & 0.01\,rad/s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Error versus thrust-to-weight}
+Each policy flew the four missions at five T/W values (1.25--2.0) and two noise levels ($\times$1 and $\times$1.5), with 6 seeds:
+240 simulated flights per policy (Figure~\ref{fig:simtw}). \cf{}'s advantage is concentrated at low T/W. At 1.25 its hover error is
+9.2\,cm against 13.8\,cm, and its rectangle error 10.1 against 14.7\,cm. From T/W 1.7 upwards the two policies are within 0.5\,cm in
+every mission. In the figure-8 both are close to 19\,cm at T/W 1.25, and \cf{} is 1--2\,cm better at 1.35--1.5.
+
+The \prev{} passed 240 of 240 flights and \cf{} 239; its one failure was a hard landing in the rectangle at T/W 2.0 with $\times$1.5
+noise. Over the 240 same-seed pairs, \cf{} had the lower error in 159.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/sim_tw.pdf}
+\caption{Simulated RMS error against the true position at five thrust-to-weight ratios (normal noise; mean of 6 seeds).}
+\label{fig:simtw}
+\end{figure}
+
+\subsection{Noise and heading robustness}
+After training, an automatic check flew the 20\,s hover and the figure-8 at T/W 1.35, 1.5, 1.7 and 2.0, with noise $\times$1.0 and
+$\times$1.5 and a yaw-estimate error of 0 or $\pm$8\textdegree, 3 seeds each (Table~\ref{tab:evalgrid}). All 72 flights per mission
+completed for both policies. The median RMS was 9.7 against 7.9\,cm in the hover and 15.1 against 14.8\,cm in the figure-8
+(\prev{} against \cf{}). A yaw error of $\pm$8\textdegree{} changed no result by more than 0.3\,cm for either policy. As in the T/W
+sweep, \cf{} is better at low T/W and slightly worse at high T/W. It is worst relative to the \prev{} at T/W 2.0 with $\times$1.5
+noise: 10.0 against 9.7\,cm in the hover and 17.0 against 15.0\,cm in the figure-8.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Post-training simulator check: RMS error (cm) against the true position, yaw error 0 (the $\pm$8\textdegree{} rows differ
+by at most 0.3\,cm), 3 seeds. Prev.\ = \prev{}; CF34 = \cf{}. Lower value of each pair in bold.}
+\label{tab:evalgrid}
+\begin{tabular}{l cc cc @{\hspace{18pt}} cc cc}
+\toprule
+ & \multicolumn{4}{c}{Hover, 20\,s} & \multicolumn{4}{c}{Figure-8} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+ & \multicolumn{2}{c}{noise $\times$1.0} & \multicolumn{2}{c}{noise $\times$1.5} & \multicolumn{2}{c}{noise $\times$1.0} & \multicolumn{2}{c}{noise $\times$1.5} \\
+T/W & Prev. & CF34 & Prev. & CF34 & Prev. & CF34 & Prev. & CF34 \\
+\midrule
+1.35 & 9.7 & \textbf{6.7} & 12.3 & \textbf{9.7} & 15.8 & \textbf{14.0} & 16.5 & \textbf{15.2} \\
+1.50 & 8.5 & \textbf{6.2} & 11.2 & \textbf{8.7} & 14.5 & \textbf{13.4} & 15.7 & \textbf{15.0} \\
+1.70 & 7.4 & \textbf{6.8} & 10.1 & \textbf{9.3} & \textbf{13.6} & 14.0 & \textbf{15.1} & 15.9 \\
+2.00 & 7.0 & 7.0 & \textbf{9.7} & 10.0 & \textbf{13.0} & 14.6 & \textbf{15.0} & 17.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Recovery from large tilts}
+The policies were also asked to hold a point from a tilted start, with $\pm$0.3\,m, $\pm$0.5\,m/s and $\pm$1\,rad/s offsets, over 100
+episodes per setting. Up to 45\textdegree{} both recovered every time; at 60\textdegree{} \cf{} failed once (T/W 1.4). At tilts up to
+90\textdegree{} \cf{} recovered more often (Table~\ref{tab:recovery}), although it trained on tilts of at most 60\textdegree.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Recovery from tilted starts of up to 90\textdegree: recovered episodes out of 100.}
+\label{tab:recovery}
+\begin{tabular}{lcc}
+\toprule
+T/W & \Prev{} & \cf{} \\
+\midrule
+1.4 & 78 & \textbf{90} \\
+1.6 & 92 & \textbf{99} \\
+2.0 & 98 & \textbf{100} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Error budget}
+To see how much of \cf{}'s error is positioning and how much is control, we flew the same missions at T/W 1.5 with the simulated LPS
+noise and with perfect position (Table~\ref{tab:budget}). In the hover, rectangle and helix, perfect position cuts the error by half
+or more, so most of what remains is the positioning system, not the controller. The figure-8 is the exception (13.0 against
+11.7\,cm): there the controller itself, including its lag, is the limit.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Error budget for \cf{} at T/W 1.5: RMS error (cm) against the true position.}
+\label{tab:budget}
+\begin{tabular}{lcc}
+\toprule
+Mission & With simulated LPS noise & With perfect position \\
+\midrule
+Hover & 7.4 & 2.3 \\
+Rectangle & 8.3 & 4.1 \\
+Helix & 8.2 & 4.2 \\
+Figure-8 & 13.0 & 11.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A note on the training log's test statistics.} The training run's \texttt{test\_stats.csv} reports 100\,\% of episodes
+terminated on its three fixed test drones (T/W 1.4, 1.6, 2.0). This is an artefact, not a policy failure. That test copies only the
+drone from our files; its start distribution (tilt up to 90\textdegree, $\pm$0.5\,m, $\pm$1\,m/s), reward constant and path are
+library defaults, and the path reverses on its last step, which trips the 2\,m/s check for every flight that survives. Re-running the
+same test in Python for 100 episodes without noise, the episodes that ended before the last step were 74, 41 and 20 for the \prev{}
+and 58, 23 and 13 for \cf{} at T/W 1.4, 1.6 and 2.0.
+
+%=====================================================================================================
+\section{Results on real flights}
+\label{sec:real}
+
+\subsection{Tracking error}
+Table~\ref{tab:main} and Figure~\ref{fig:realrms} give the main result. \cf{} has the lowest error in the hover, rectangle and
+figure-8. The \prev{} is slightly better in the helix (11.2 against 12.3\,cm). The stock PID controller has the highest error in every
+mission, by far in the figure-8 (47.1\,cm) and the helix (35.1\,cm).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Real-flight RMS tracking error (cm) against the onboard LPS estimate: mean of the best two completed runs, with the two run
+values in brackets. Lowest mean per mission in bold.}
+\label{tab:main}
+\begin{tabular}{l rl rl rl}
+\toprule
+Mission & \multicolumn{2}{c}{\textcolor{pidc}{\textbf{Stock PID}} (TDoA2)} & \multicolumn{2}{c}{\textcolor{prevc}{\textbf{\Prev{}}} (TWR)} & \multicolumn{2}{c}{\textcolor{cfc}{\textbf{\cf{}}} (TWR)} \\
+\midrule
+\tabin{tables/main.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/real_rms.pdf}
+\caption{Real-flight RMS error: bars are the mean of the best two completed runs, dots the individual runs.}
+\label{fig:realrms}
+\end{figure}
+
+Relative to the \prev{}, \cf{} lowers the error by 43\,\% in the hover, 12\,\% in the rectangle and 23\,\% in the figure-8, and raises
+it by 10\,\% in the helix. Both RAPTOR policies fall in or near the 0.07--0.19\,m that RAPTOR reports on motion capture, but the two are measured
+differently (Section~\ref{sec:lps}).
+
+\subsection{Height and sideways error}
+\label{sec:axes}
+Splitting the error by axis shows where the difference lies (Table~\ref{tab:axes}).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{RMS error (cm) split into sideways ($x,y$) and height ($z$): mean of the same best two runs.}
+\label{tab:axes}
+\begin{tabular}{l ccc ccc}
+\toprule
+ & \multicolumn{3}{c}{Sideways ($x,y$)} & \multicolumn{3}{c}{Height ($z$)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Mission & PID & Prev. & CF34 & PID & Prev. & CF34 \\
+\midrule
+\tabin{tables/axes.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Height is the clearest gain.} \cf{}'s height error is 2.9--3.9\,cm against 6.7--12.1\,cm for the \prev{}, in every
+mission. Table~\ref{tab:heightbias} separates each run's height error into its mean (a steady offset) and its spread. The \prev{}'s
+height error is mostly a steady sag: its mean offset is $-6$ to $-12$\,cm in 7 of its 8 runs, with a spread of only 1.6--4.7\,cm.
+\cf{}'s mean offset is within $\pm$1.6\,cm in 7 of 8 runs; the exception is a hover on a weak battery (3.22\,V, $-4.0$\,cm). The PID
+controller has almost no offset ($\le$\,3.1\,cm) but a large spread. In the hover it oscillates vertically by $\pm$11--14\,cm (one
+standard deviation) with a period of 2.9--3.3\,s (Figure~\ref{fig:hover}).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Height error per run (cm): mean (negative = below the setpoint) and standard deviation over the scored part, for the two
+selected runs of each cell.}
+\label{tab:heightbias}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{l cc cc cc}
+\toprule
+ & \multicolumn{2}{c}{Stock PID} & \multicolumn{2}{c}{\Prev{}} & \multicolumn{2}{c}{\cf{}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Mission & mean & std & mean & std & mean & std \\
+\midrule
+\tabin{tables/height_bias.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/hover_height.pdf}
+\caption{Height error over the 20\,s hover for the two selected runs of each controller, with each run's mean battery voltage.}
+\label{fig:hover}
+\end{figure}
+
+\paragraph{Sideways error is similar for the two RAPTOR policies.} Sideways, \cf{} is better in the hover (7.6 against 11.5\,cm)
+and figure-8 (20.5 against 24.2\,cm), level in the rectangle (12.4 against 12.0\,cm) and worse in the helix (11.8 against 8.9\,cm).
+The helix is the one mission where \cf{}'s total error is higher. Its loss there is sideways, and its height gain (3.5 against
+6.7\,cm) does not make up for it. The PID controller's sideways error is 1.4--3.4 times that of either RAPTOR policy in the moving
+missions.
+
+\subsection{Trajectories and setpoint lag}
+\label{sec:lag}
+Figure~\ref{fig:topviews} shows the best run of each controller in each moving mission, seen from above. On the figure-8 every
+controller cuts the turns and trails the setpoint. To measure this, we searched for the time shift $\tau$ that minimises the sideways
+RMS distance between the estimate at time $t$ and the setpoint at time $t-\tau$ (Table~\ref{tab:lag}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/real_topviews.pdf}
+\caption{Top views of the best completed run of each controller in the rectangle, figure-8 and helix (dashed: setpoint; solid: LPS
+estimate). Axes are relative to the take-off point.}
+\label{fig:topviews}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Figure-8 lag: the time shift that best aligns the estimate with the setpoint, and the sideways RMS error before and after
+removing it.}
+\label{tab:lag}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l l c c c c}
+\toprule
+ & & & \multicolumn{2}{c}{Sideways RMS (cm)} & \\
+\cmidrule(lr){4-5}
+Controller & Run & Lag (s) & as flown & lag removed & Cut \\
+\midrule
+\tabin{tables/lag.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both RAPTOR policies lag by 0.17--0.20\,s, nearly identically, so retraining did not change the lag; the simulator had predicted about
+0.10\,s for \cf{}. Removing the lag cuts their sideways figure-8 error by 26--30\,\%, to 14--19\,cm. The PID controller lags by
+0.59--0.63\,s, three times as long, and removing its lag cuts its sideways figure-8 error by about two thirds. After the shift its sideways
+error is 14.1--14.2\,cm, the same as \cf{}'s. Most of the PID controller's figure-8 disadvantage is therefore timing, not path shape.
+Because all three controllers receive the same streamed setpoints, sending setpoints slightly early is a cheap way to cut this error
+(Section~\ref{sec:future}).
+
+\subsection{The battery confound}
+\label{sec:battery}
+Because the RAPTOR firmware has no battery compensation, a weaker battery means less thrust and a lower effective T/W, the regime where
+the simulator shows both policies losing accuracy (Figure~\ref{fig:simtw}). Table~\ref{tab:battery} lists the mean battery voltage of
+every selected run, and Figure~\ref{fig:battery} plots every completed run's error against its battery voltage.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Mean battery voltage (V) over the scored part of each selected run.}
+\label{tab:battery}
+\begin{tabular}{l ccc}
+\toprule
+Mission & Stock PID & \Prev{} & \cf{} \\
+\midrule
+\tabin{tables/battery.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/battery.pdf}
+\caption{Every completed run's RMS error against its mean battery voltage. Filled markers are the selected best two runs; hollow
+markers are the other completed runs. The off-scale \prev{} figure-8 run is discussed in Appendix~\ref{app:runs}.}
+\label{fig:battery}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Hover.} The comparison is partly battery-matched. \cf{}'s run at 3.22\,V (9.8\,cm) beats both \prev{} runs at
+        3.26--3.30\,V (14.8 and 16.4\,cm). Its other completed hovers, at 3.09--3.17\,V, had 13.0--16.5\,cm, and its best run
+        (8.0\,cm) was at 3.72\,V.
+  \item \textbf{Figure-8.} This comparison is confounded. \cf{}'s selected runs flew at 3.75 and 3.91\,V; the \prev{}'s at 3.22 and
+        3.28\,V. \cf{}'s three other completed figure-8 runs, at 3.10--3.15\,V, had 28.6--31.9\,cm, no better than the \prev{}'s
+        25.3--28.8\,cm at a slightly higher voltage. On this evidence, the figure-8 gain is not established at a matched battery.
+  \item \textbf{Rectangle and helix.} The voltages overlap (rectangle 3.44--3.60 against 3.32--3.41\,V; helix 3.49--3.56 against
+        3.47--3.75\,V), so these comparisons are the fairest. They show a small gain in the rectangle (12.8 against 14.5\,cm) and a
+        small loss in the helix (12.3 against 11.2\,cm).
+\end{itemize}
+The height gain holds where the batteries overlap. At 3.44--3.56\,V, \cf{}'s height RMS was 2.7--3.5\,cm (rectangle and helix
+runs), against 7.1--9.1\,cm for the \prev{} at 3.32--3.47\,V. At about 3.2--3.3\,V in the hover, \cf{} had 6.5\,cm (mean
+$-4.0$\,cm) against 10.3--10.6\,cm (mean about $-10$\,cm). On the weakest batteries (3.09--3.17\,V), where only \cf{} has completed
+runs, its height error grew to 5.7--20.2\,cm. So the height gain shrinks, and may disappear, as thrust runs out.
+
+\subsection{Flight outcomes and failures}
+\label{sec:outcomes}
+Table~\ref{tab:outcomes} accounts for every attempt of the three compared configurations on the four missions, classified by the
+reason the flight script logged for stopping. Table~\ref{tab:outcomesmission} gives the completion rate per mission.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{minipage}[t]{0.52\linewidth}
+\centering
+\caption{How every attempt ended, by the stop reason the flight script logged.}
+\label{tab:outcomes}
+\begin{tabular}{lccc}
+\toprule
+Outcome & PID & Prev. & CF34 \\
+\midrule
+\tabin{tables/outcomes.tex}
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\linewidth}
+\centering
+\caption{Completed / attempted, per mission.}
+\label{tab:outcomesmission}
+\begin{tabular}{lccc}
+\toprule
+Mission & PID & Prev. & CF34 \\
+\midrule
+\tabin{tables/outcomes_mission.tex}
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+Loss of positioning or telemetry is the most common reason a flight ended early for every controller: 7 of 13 incomplete PID
+flights, 7 of 17 for the \prev{} and 12 of 17 for \cf{}. In these flights the Loco deck went silent mid-flight and the drone landed
+blind, or the drone stopped sending telemetry while the radio link stayed at 100\,\%. These are hardware problems, not policy
+failures, and they make completion rates a poor measure of the controllers themselves. The policy-related events in the logs were:
+\begin{itemize}
+  \item \textbf{\cf{}}: two flips at take-off on a weak battery (T/W $\approx$ 1.2). The drone sat tipped about 6\textdegree{} on its
+        legs for about 2\,s, then flipped at lift-off. The simulator has no floor, so the policy never trained a take-off. There was
+        also one unexplained upset at 3.0\,V; the logged state was steady, and the gyro is not logged.
+  \item \textbf{\Prev{}}: one helix flight in which, with positioning working, a sideways swing grew from 12 to 98\,cm until the
+        safety checks ended the flight. Its two logged flips (both 20\,s hovers on 4~November) also happened near the floor: one
+        about 1\,s into the take-off (pitch past 70\textdegree{} at 0.12\,m), the other at touchdown at the end of the landing.
+\end{itemize}
+Both policies therefore flipped near the floor, which fits the missing floor in training. Two further \cf{} flips, on 35\,s hovers
+that are not part of Table~\ref{tab:outcomes}, are not counted as policy failures: they happened 3--5\,s into blind landings after
+the deck died, when the onboard estimate jumped (speed 0.06 to 1.8\,m/s within 0.1\,s).
+
+%=====================================================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{RQ1: the published RAPTOR on this drone.} The \prev{} flew all four missions on a 34\,g drone with UWB positioning, outside
+most of its training range. Its RMS error was 15.6, 14.5, 27.1 and 11.2\,cm. Its two systematic faults were a steady sag of 6--12\,cm
+below the setpoint and a lag of about 0.2\,s on the figure-8.
+
+\paragraph{RQ2: does retraining help?} Yes, in height, clearly. \cf{} removed the sag (height error 2.9--3.9\,cm against
+6.7--12.1\,cm) in every mission, wherever the two policies flew on similar batteries; on the weakest batteries its height error
+grew too. Its total error was lower in the hover, rectangle and figure-8 and
+slightly higher in the helix. The sideways error, and with it the figure-8 lag, changed little. In the fairest, battery-overlapping
+comparisons (rectangle, helix) the totals are within 2\,cm of each other. The large figure-8 difference is mostly a battery difference.
+In simulation, the gain is concentrated where this drone actually flies, at T/W below 1.5, and vanishes above 1.7. The real flights
+are consistent with that: the height gain persists, but sideways tracking at a good battery is similar.
+
+We cannot attribute the height gain to one change without an ablation, but several changes target it. Training at this drone's low
+T/W and with its motor imbalance teaches the thrust it actually needs to hover. Tracking-error inputs match what the firmware sends.
+Limiting the steady-offset correction to non-moving axes stops it from removing real height bias on moving paths.
+
+\paragraph{RQ3: stock PID.} The PID controller has the highest error in every mission (15.0, 18.5, 47.1 and 35.1\,cm). The causes
+differ by mission. In the hover it is a sustained vertical oscillation of about 3\,s period. In the figure-8 it is a 0.6\,s lag, after
+removing which its sideways error equals \cf{}'s. It also flew in TDoA2, whose Kalman position uncertainty was lower on our flights
+($\sigma$ 3.5 against 4.9\,cm), so its comparison with the RAPTOR policies is not like-for-like in positioning.
+
+\paragraph{Simulation versus reality.} Real errors are larger than simulated ones at a similar thrust. Take \cf{}'s best figure-8 at
+3.75\,V, roughly T/W 1.7: it had 20.7\,cm on the LPS estimate against about 13--14\,cm in simulation. The lag, 0.17\,s against a
+predicted 0.10\,s, accounts for part of the difference. The rest is consistent with gaps the simulator does not model: estimator
+delay, battery sag within a flight, the floor and take-off, and slow LPS drift beyond the fitted model.
+
+%=====================================================================================================
+\section{Limitations}
+\label{sec:limits}
+\begin{itemize}
+  \item \textbf{Small, selected samples.} Each cell is the best two completed runs, so the numbers describe good flights, not typical
+        ones, and no confidence intervals are possible. All completed runs are listed in Appendix~\ref{app:runs}.
+  \item \textbf{Uncontrolled battery.} Battery level was not matched across controllers and changes the effective T/W
+        (Section~\ref{sec:battery}).
+  \item \textbf{Different ranging modes.} The PID controller flew in TDoA2, the RAPTOR policies in TWR.
+  \item \textbf{No ground truth.} Errors are measured against the onboard LPS estimate, not motion capture. A controller that
+        follows a biased estimate perfectly scores zero.
+  \item \textbf{A favourable simulator.} The simulation results use the engine and drone model \cf{} trained on.
+  \item \textbf{Previous-RAPTOR training details.} The \prev{}'s settings come from the current upstream code and the checkpoint's
+        metadata, not from a log of its April 2025 training run.
+  \item \textbf{Training gaps shared by both policies.} No battery sag, no floor or take-off, 5\,s episodes against 32--50\,s
+        flights, no slow LPS drift, and no estimator delay.
+\end{itemize}
+
+\section{Future work}
+\label{sec:future}
+\begin{itemize}
+  \item Battery-voltage compensation in the RAPTOR firmware path, or battery sag in training.
+  \item A floor and take-off phase in the simulator, or a reset of the policy's memory at lift-off, to remove the flips near the floor seen with both policies.
+  \item Sending setpoints about 0.2\,s early (0.6\,s for the PID controller) to cut the figure-8 lag; this needs no retraining.
+  \item Longer training episodes, closer to real flight lengths.
+  \item An ablation of the \cf{} changes, to attribute the height gain.
+  \item Repairing the Loco deck hardware, which caused most incomplete flights.
+  \item More runs per cell with matched batteries, and motion-capture ground truth.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+Retraining RAPTOR's method around one measured drone produced \cf{}, which keeps the published network and adds no parameters.
+Compared with the published policy it removed a 6--12\,cm height sag on all but the weakest batteries, flew with lower total error in three of four missions, and
+recovered from large tilts more reliably in simulation. It did not change the 0.2\,s figure-8 lag, and its sideways tracking was
+similar. The largest headline difference, in the figure-8, is mostly explained by battery level. Both RAPTOR policies tracked better
+than the stock PID controller in every mission, and most of the PID controller's figure-8 error is a 0.6\,s lag.
+
+%=====================================================================================================
+\begin{thebibliography}{99}\small
+\bibitem{l2f} J.~Eschmann, D.~Albani, and G.~Loianno, ``Learning to fly in seconds,'' \emph{IEEE Robotics and Automation Letters},
+2024. arXiv:2311.13081.
+\bibitem{raptor} J.~Eschmann, D.~Albani, and G.~Loianno, ``RAPTOR: A foundation policy for quadrotor control,'' arXiv:2509.11481,
+2025.
+\bibitem{rltools} J.~Eschmann, D.~Albani, and G.~Loianno, ``RLtools: A fast, portable deep reinforcement learning library for
+continuous control,'' arXiv:2306.03530, 2023.
+\bibitem{sac} T.~Haarnoja, A.~Zhou, P.~Abbeel, and S.~Levine, ``Soft actor-critic: Off-policy maximum entropy deep reinforcement
+learning with a stochastic actor,'' in \emph{Proc.\ ICML}, 2018.
+\bibitem{sac2} T.~Haarnoja \emph{et al.}, ``Soft actor-critic algorithms and applications,'' arXiv:1812.05905, 2018.
+\bibitem{td3} S.~Fujimoto, H.~van~Hoof, and D.~Meger, ``Addressing function approximation error in actor-critic methods,'' in
+\emph{Proc.\ ICML}, 2018.
+\bibitem{pinto2018} L.~Pinto, M.~Andrychowicz, P.~Welinder, W.~Zaremba, and P.~Abbeel, ``Asymmetric actor critic for image-based
+robot learning,'' in \emph{Proc.\ Robotics: Science and Systems (RSS)}, 2018.
+\bibitem{dagger} S.~Ross, G.~Gordon, and D.~Bagnell, ``A reduction of imitation learning and structured prediction to no-regret
+online learning,'' in \emph{Proc.\ AISTATS}, 2011.
+\bibitem{gru} K.~Cho \emph{et al.}, ``Learning phrase representations using RNN encoder--decoder for statistical machine
+translation,'' in \emph{Proc.\ EMNLP}, 2014.
+\bibitem{mueller2015} M.~W.~Mueller, M.~Hamer, and R.~D'Andrea, ``Fusing ultra-wideband range measurements with accelerometers and
+rate gyroscopes for quadrocopter state estimation,'' in \emph{Proc.\ IEEE ICRA}, 2015.
+\bibitem{bitcrazelps} Bitcraze AB, ``Loco Positioning System,'' documentation,
+\url{https://www.bitcraze.io/documentation/system/positioning/loco-positioning-system/}.
+\end{thebibliography}
+
+%=====================================================================================================
+\clearpage
+\appendix
+\section{Anchor positions}
+\label{app:anchors}
+\begin{table}[h]
+\centering\small
+\caption{UWB anchor positions in the LPS frame (m), from the anchor file used by every flight.}
+\begin{tabular}{lcccl}
+\toprule
+Anchor & $x$ & $y$ & $z$ & Layer \\
+\midrule
+\tabin{tables/anchors.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Training hyperparameters}
+\label{app:hyper}
+\begin{table}[h]
+\centering\small
+\caption{Hyperparameters shared by both RAPTOR policies unless noted.}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{l L l L}
+\toprule
+\multicolumn{2}{l}{\textbf{Stage 1: SAC teachers}} & \multicolumn{2}{l}{\textbf{Stage 2: student distillation}} \\
+\midrule
+Actor & 3 $\times$ 64, ReLU & Network & Dense 16 $\rightarrow$ GRU 16 $\rightarrow$ Dense 4 \\
+Critics & two Q-networks, 3 $\times$ 256 & Parameters & 2,084 \\
+Target update & Polyak, $\tau=0.005$ & Loss & MSE to the deterministic teacher action \\
+Updates & critic every step, actor every 2nd & Optimiser & Adam, $1\times10^{-4}$ \\
+Batch & 128 & Sequence length & 500 steps (BPTT) \\
+Discount $\gamma$ & 0.99 & Batch & 64 \\
+Learning rate & $3\times10^{-4}$; $\alpha$: $1\times10^{-4}$ & Rounds 1--10 & behaviour cloning \\
+Target entropy & $-2$ & Later rounds & on-policy DAgger \\
+Warm-up & 10,000 steps & Selection & best mean return \\
+Replay buffer & every step of the run & Steady offset & estimated from step 250 \\
+Steps per teacher & 1\,M (prev.), 500\,k (CF34) & Rounds & 1,000 (prev.), 400 (CF34) \\
+Evaluation & every 1\,\% of steps, 100 episodes & Episodes per round & $\approx$10,000 (prev.), 9,024 (CF34) \\
+\bottomrule
+\end{tabularx}
+
+\vspace{4pt}
+\begin{minipage}{0.9\linewidth}\small
+\textbf{Environment}: L2F at 100\,Hz; 500-step episodes; 10\,\% start at rest; reward $1.5 - \lVert\mathbf e_p\rVert - 0.1\,e_R -
+\sum(\Delta a)^2$; termination with $-100$ at speed $>2$\,m/s, spin $>35$\,rad/s, or position error $>1$\,m (CF34) /
+$20\times$ rotor distance (prev.).
+\end{minipage}
+\end{table}
+
+\section{Run details}
+\label{app:runs}
+Table~\ref{tab:perrun} gives every selected run in full; Table~\ref{tab:completed} lists every completed run of the three compared
+configurations, sorted by error within each mission.
+
+One completed \prev{} figure-8 run, \texttt{20261030-195339} (3.96\,V), scored 124\,cm. Its logged estimate never changed during the
+scored part (constant height 0.18\,m), and the flight script noted that no state estimate had arrived from the drone. Its score
+therefore reflects missing telemetry, not tracking. It is not among the selected runs.
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Selected runs: scored duration, RMS error (total, sideways, height), mean height error, maximum error, and mean and minimum
+battery voltage over the scored part. $\ddagger$: scored over the 22.7\,s before telemetry froze.}
+\label{tab:perrun}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l l r r r r r r r r}
+\toprule
+Mission & Run & s & RMS & $x,y$ & $z$ & mean $z$ & max & $\bar V$ & $V_{\min}$ \\
+\midrule
+\tabin{tables/per_run.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Every completed run of the compared configurations: RMS error (cm), mean battery voltage over the scored part, and whether
+the run is among the selected best two (\checkmark).}
+\label{tab:completed}
+\begin{tabular}{l l r r r r c}
+\toprule
+Mission & Run & RMS & $x,y$ & $z$ & $\bar V$ & Selected \\
+\midrule
+\tabin{tables/completed.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproducibility}
+\label{app:repro}
+All paths are relative to the project folder \texttt{RL\_Project/}.
+\begin{itemize}
+  \item \textbf{Flight logs}: \nolinkurl{lps_flight/runs/<run>/flight.csv} and \texttt{meta.json}; missions, geofence and anchor table in
+        \nolinkurl{lps_flight/lps_common.py}; anchors in \nolinkurl{new_lps_anchors.yaml}.
+  \item \textbf{\cf{} training}: teacher generator \nolinkurl{raptor_retrain/make_teachers.py}; run folder \nolinkurl{raptor_retrain/run}
+        (\nolinkurl{teachers/}, \nolinkurl{teachers_index.json}, \nolinkurl{logs/progress.txt}, \nolinkurl{logs/eval.txt}); checkpoint
+        \nolinkurl{logs/raptor-cf34-20261106}.
+  \item \textbf{Simulator comparison}: \nolinkurl{raptor_retrain/eval_policy.py} (post-training grid).
+  \item \textbf{This report}: \nolinkurl{report/make_figures.py} (figures, derived numbers), \nolinkurl{report/outcomes.py} (flight
+        outcomes, completed runs), \nolinkurl{report/make_tables.py} (all generated tables), \nolinkurl{report/selected_runs.json} (the
+        selection). Build with \texttt{tectonic raptor\_cf34\_report.tex}.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,55 @@
+{
+  "source": "flight",
+  "mission": "hover",
+  "mission_name": "hover 1 m 20 s",
+  "scored": [
+    "hover"
+  ],
+  "controller": "l2f",
+  "firmware": "rl-tools",
+  "result": "motors cut: upside down (tilted 95 deg)",
+  "start": [
+    2.404,
+    3.163,
+    0.193
+  ],
+  "date": "2026-11-04T18:17:10",
+  "score": {
+    "rms": 0.275234899552969,
+    "rms_xy": 0.246858497641074,
+    "rms_z": 0.12171742715948597,
+    "max": 0.4361049861890935,
+    "seconds": 4.100699790986255
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TWR",
+  "link_lost": null,
+  "drone_restarted": false,
+  "drone_crashed": false,
+  "deck_reset": false,
+  "firmware_counts": {
+    "deck_reconfigs": 0,
+    "deck_bad_frames": 0,
+    "deck_irq_backoff": 5,
+    "radio_rx_dropped": 0,
+    "twr_implausible": 1,
+    "twr_median_rej": 0,
+    "twr_bad_anchor_pos": 0,
+    "syslink_rx_dropped": 0,
+    "syslink_checksum_errors": 0
+  },
+  "checkpoint": "l2f-paper/2023_10_25_15_52_51_d+o+a+r+h+c+f+w+e-_001_actor_000000003000000",
+  "report_only": [],
+  "notices": []
+}

@@ -1,0 +1,5 @@
+
+---- mission start (fly_lps.py) ----
+SYS: ----------------------------
+SYS: Crazyflie 2.1 is up and running!
+SYS: Production release 2026.04

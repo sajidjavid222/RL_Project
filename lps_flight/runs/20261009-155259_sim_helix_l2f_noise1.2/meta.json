@@ -1,0 +1,34 @@
+{
+  "source": "sim",
+  "mission": "helix",
+  "mission_name": "helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",
+  "scored": [
+    "helix"
+  ],
+  "controller": "l2f",
+  "firmware": "sim",
+  "result": "completed",
+  "start": [
+    2.7,
+    3.36
+  ],
+  "date": "2026-10-09T15:53:02",
+  "score": {
+    "rms": 0.1414753493792349,
+    "rms_xy": 0.13596693602006207,
+    "rms_z": 0.03909305297994672,
+    "max": 0.23584508158196288,
+    "seconds": 17.980000000001787
+  },
+  "score_true": {
+    "rms": 0.1646087102953042,
+    "rms_xy": 0.15579531085388068,
+    "rms_z": 0.053139896697547956,
+    "max": 0.2531040247613395,
+    "seconds": 17.980000000001787
+  },
+  "noise": 1.2,
+  "mass_scale": 1.0,
+  "yaw_error": 0.0,
+  "seed": 0
+}

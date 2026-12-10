@@ -1,0 +1,9 @@
+run,source,mission,controller,firmware,result,rms_cm,rms_xy_cm,rms_z_cm,max_cm,scored_s,true_rms_cm
+20261009-155243_sim_hover_noise1.2,sim,hover 1 m 20 s,raptor noise ×1.2,sim,completed,5.88,3.34,4.84,15.19,20.0,8.50
+20261009-155244_sim_rectangle_noise1.2,sim,rectangle at 1.4 m,raptor noise ×1.2,sim,completed,6.20,3.67,5.00,13.62,84.0,10.13
+20261009-155247_sim_helix_noise1.2,sim,"helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",raptor noise ×1.2,sim,completed,6.73,4.58,4.94,16.95,18.0,8.83
+20261009-155248_sim_figure8_noise1.2,sim,"figure8 x1 at 1 m, 8 s/lap x1",raptor noise ×1.2,sim,completed,13.92,12.65,5.81,28.18,8.0,15.43
+20261009-155249_sim_hover_l2f_noise1.2,sim,hover 1 m 20 s,l2f noise ×1.2,sim,completed,13.79,13.23,3.88,24.03,20.0,16.39
+20261009-155252_sim_rectangle_l2f_noise1.2,sim,rectangle at 1.4 m,l2f noise ×1.2,sim,completed,13.92,13.39,3.80,24.47,84.0,17.67
+20261009-155259_sim_helix_l2f_noise1.2,sim,"helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",l2f noise ×1.2,sim,completed,14.15,13.60,3.91,23.58,18.0,16.46
+20261009-155303_sim_figure8_l2f_noise1.2,sim,"figure8 x1 at 1 m, 8 s/lap x1",l2f noise ×1.2,sim,completed,16.84,16.37,3.96,34.80,8.0,16.22

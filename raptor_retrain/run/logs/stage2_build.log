@@ -1,0 +1,68 @@
+-- RLtools dependencies: /Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/.dependencies/build
+-- Arrow or Parquet not found - skipping nn_models_resnet_imagenet_training (install libparquet-dev libarrow-dev)
+-- Could NOT find OpenMP_C (missing: OpenMP_C_FLAGS OpenMP_C_LIB_NAMES) 
+-- Could NOT find OpenMP_CXX (missing: OpenMP_CXX_FLAGS OpenMP_CXX_LIB_NAMES) 
+-- Could NOT find OpenMP (missing: OpenMP_C_FOUND OpenMP_CXX_FOUND) 
+-- RLtools configure summary:
+--   BLAS         ON   Accelerate
+--   CUDA         OFF  toolkit not found
+--   JSON         ON   FetchContent
+--   HDF5         ON   system 2.2.0
+--   ZLIB         ON   system 1.2.12
+--   TensorBoard  OFF  disabled by RL_TOOLS_DISABLE_TENSORBOARD
+--   CLI11        ON   FetchContent
+--   bf16         ON   __bf16 supported by AppleClang
+--   MuJoCo       OFF  disabled by RL_TOOLS_RL_ENVIRONMENTS_DISABLE_MUJOCO
+--   Raytracing   OFF  assimp not found (e.g. apt install libassimp-dev)
+--   Targets      ON 
+--   Tests        OFF  disabled by RL_TOOLS_DISABLE_TESTS
+--   Experimental ON 
+--   Tar          ON 
+-- Configuring done (1.6s)
+-- Generating done (0.3s)
+-- Build files have been written to: /Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/build
+[  0%] Building CXX object /Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/.dependencies/build/cli11-build/src/CMakeFiles/CLI11.dir/Precompile.cpp.o
+[ 50%] Linking CXX static library libCLI11.a
+[ 50%] Built target CLI11
+[ 50%] Building CXX object src/raptor/CMakeFiles/foundation_policy_post_training.dir/post_training/main.cpp.o
+In file included from /Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/src/raptor/post_training/main.cpp:50:
+In file included from /Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/src/raptor/post_training/environment.h:1:
+In file included from /Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/src/raptor/post_training/../pre_training/environment.h:2:
+In file included from /Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/include/rl_tools/rl/environments/l2f/operations_cpu.h:8:
+In file included from /Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/.dependencies/build/nlohmann_json-src/include/nlohmann/json.hpp:40:
+/Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/.dependencies/build/nlohmann_json-src/include/nlohmann/detail/input/binary_reader.hpp:868:31: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+  868 |                             ? std::numeric_limits<double>::infinity()
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/.dependencies/build/nlohmann_json-src/include/nlohmann/detail/input/binary_reader.hpp:2415:31: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+ 2415 |                             ? std::numeric_limits<double>::infinity()
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/src/raptor/post_training/main.cpp:50:
+In file included from /Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/src/raptor/post_training/environment.h:1:
+In file included from /Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/src/raptor/post_training/../pre_training/environment.h:2:
+In file included from /Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/include/rl_tools/rl/environments/l2f/operations_cpu.h:8:
+/Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/.dependencies/build/nlohmann_json-src/include/nlohmann/json.hpp:5176:35: warning: identifier '_json' preceded by whitespace in a literal operator declaration is deprecated [-Wdeprecated-literal-operator]
+ 5176 | inline nlohmann::json operator "" _json(const char* s, std::size_t n)
+      |                       ~~~~~~~~~~~~^~~~~
+      |                       operator""_json
+/Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/.dependencies/build/nlohmann_json-src/include/nlohmann/json.hpp:5184:49: warning: identifier '_json_pointer' preceded by whitespace in a literal operator declaration is deprecated [-Wdeprecated-literal-operator]
+ 5184 | inline nlohmann::json::json_pointer operator "" _json_pointer(const char* s, std::size_t n)
+      |                                     ~~~~~~~~~~~~^~~~~~~~~~~~~
+      |                                     operator""_json_pointer
+/Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/.dependencies/build/nlohmann_json-src/include/nlohmann/json.hpp:5248:58: warning: identifier '_json' preceded by whitespace in a literal operator declaration is deprecated [-Wdeprecated-literal-operator]
+ 5248 |     using nlohmann::literals::json_literals::operator "" _json; // NOLINT(misc-unused-using-decls,google-global-names-in-headers)
+      |                                              ~~~~~~~~~~~~^~~~~
+      |                                              operator""_json
+/Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/.dependencies/build/nlohmann_json-src/include/nlohmann/json.hpp:5249:58: warning: identifier '_json_pointer' preceded by whitespace in a literal operator declaration is deprecated [-Wdeprecated-literal-operator]
+ 5249 |     using nlohmann::literals::json_literals::operator "" _json_pointer; //NOLINT(misc-unused-using-decls,google-global-names-in-headers)
+      |                                              ~~~~~~~~~~~~^~~~~~~~~~~~~
+      |                                              operator""_json_pointer
+In file included from /Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/src/raptor/post_training/main.cpp:80:
+/Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/src/raptor/post_training/config.h:13:2: warning: "Using RL_TOOLS_NUM_EPISODES for number of episodes" [-W#warnings]
+   13 | #warning "Using RL_TOOLS_NUM_EPISODES for number of episodes"
+      |  ^
+/Users/sajidjavid/RL_Project/raptor_retrain/rl_tools/src/raptor/post_training/config.h:35:2: warning: "Using RL_TOOLS_NUM_TEACHERS for number of teachers" [-W#warnings]
+   35 | #warning "Using RL_TOOLS_NUM_TEACHERS for number of teachers"
+      |  ^
+8 warnings generated.
+[100%] Linking CXX executable foundation_policy_post_training
+[100%] Built target foundation_policy_post_training

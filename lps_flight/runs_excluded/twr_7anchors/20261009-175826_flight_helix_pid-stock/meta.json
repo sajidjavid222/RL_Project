@@ -1,0 +1,34 @@
+{
+  "source": "flight",
+  "mission": "helix",
+  "mission_name": "helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",
+  "scored": [
+    "helix"
+  ],
+  "controller": "pid-stock",
+  "firmware": "stock",
+  "result": "completed",
+  "start": [
+    2.373,
+    3.336,
+    0.115
+  ],
+  "date": "2026-10-09T17:58:26",
+  "score": {
+    "rms": 0.27992398693294906,
+    "rms_xy": 0.2728634262301762,
+    "rms_z": 0.06247390724428105,
+    "max": 0.39567365533775123,
+    "seconds": 17.98107904200151
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_anchor_pos.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6,
+    7
+  ]
+}

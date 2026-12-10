@@ -1,0 +1,35 @@
+{
+  "source": "sim",
+  "mission": "hover",
+  "mission_name": "hover 1 m 20 s",
+  "scored": [
+    "hover"
+  ],
+  "controller": "raptor",
+  "firmware": "sim",
+  "result": "completed",
+  "start": [
+    2.7,
+    3.36
+  ],
+  "date": "2026-10-12T18:28:42",
+  "score": {
+    "rms": 0.06664149402917854,
+    "rms_xy": 0.04125481025225559,
+    "rms_z": 0.052336692267389476,
+    "max": 0.1797277967824902,
+    "seconds": 19.960000000001877
+  },
+  "score_true": {
+    "rms": 0.10016592712238158,
+    "rms_xy": 0.06920866441723222,
+    "rms_z": 0.07241114365806683,
+    "max": 0.19519446003615604,
+    "seconds": 19.960000000001877
+  },
+  "noise": 1.5,
+  "mass_scale": 1.0,
+  "yaw_error": 0.0,
+  "seed": 0,
+  "max_error": 1.0
+}

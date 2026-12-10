@@ -1,0 +1,40 @@
+# Upstream repositories, cloned locally (see README: "Upstream code").
+# Our local changes to them are saved in upstream_patches/.
+/crazyflie/
+/crazyflie-controller/
+/crazyflie-controller-l2f/
+/crazyflie-controller-l2f-td3/
+/crazyflie-controller-raptor-cf/
+/l2f/
+/learning-to-fly/
+/raptor_retrain/rl_tools/
+
+# Training artefacts too large for Git (teacher experiment data, binaries, probes)
+/raptor_retrain/run/experiments/
+/raptor_retrain/run/1k-experiments
+/raptor_retrain/run/bin/
+/raptor_retrain/pilot/
+/raptor_retrain/probe/
+/raptor_retrain/run_mini/
+/raptor_retrain/probe_student_8teachers.h5
+
+# Caches and editor/OS files
+__pycache__/
+*.pyc
+/lps_flight/cache/
+.DS_Store
+.vscode/
+
+# LaTeX build intermediates (PDFs are kept)
+*.aux
+*.bbl
+*.blg
+*.log
+!/raptor_retrain/run/logs/*.log
+*.out
+*.toc
+*.xdv
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+tectonic_run.txt

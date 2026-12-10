@@ -1,0 +1,48 @@
+{
+  "source": "sim",
+  "mission": "rectangle",
+  "mission_name": "rectangle 1x1 m at 1 m, 3 s moves + 1 s holds",
+  "scored": [
+    "goto1",
+    "hold1",
+    "goto2",
+    "hold2",
+    "goto3",
+    "hold3",
+    "goto4",
+    "hold4",
+    "goto5",
+    "hold5",
+    "goto6",
+    "hold6",
+    "goto7",
+    "hold7"
+  ],
+  "controller": "l2f",
+  "firmware": "sim",
+  "result": "completed",
+  "start": [
+    2.7,
+    3.36
+  ],
+  "date": "2026-10-13T18:07:32",
+  "score": {
+    "rms": 0.14321525263728227,
+    "rms_xy": 0.13762910790112043,
+    "rms_z": 0.03960855016662859,
+    "max": 0.27397353607743397,
+    "seconds": 27.96000000000047
+  },
+  "score_true": {
+    "rms": 0.20115590591366683,
+    "rms_xy": 0.1948649931957389,
+    "rms_z": 0.04991325385879601,
+    "max": 0.3246096321843047,
+    "seconds": 27.96000000000047
+  },
+  "noise": 1.5,
+  "mass_scale": 1.0,
+  "yaw_error": 0.0,
+  "seed": 0,
+  "max_error": 1.0
+}

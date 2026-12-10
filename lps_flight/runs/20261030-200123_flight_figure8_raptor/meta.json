@@ -1,0 +1,68 @@
+{
+  "source": "flight",
+  "mission": "figure8",
+  "mission_name": "figure8 x1 at 1 m, 8 s/lap x1",
+  "scored": [
+    "figure8"
+  ],
+  "controller": "raptor",
+  "firmware": "rl-tools",
+  "result": "landed early: Ctrl-C",
+  "start": [
+    2.329,
+    3.31,
+    0.112
+  ],
+  "date": "2026-10-30T20:01:23",
+  "score": {
+    "rms": 4.8263230869413505,
+    "rms_xy": 4.771261749035364,
+    "rms_z": 0.7269496968395308,
+    "max": 14.201591139873752,
+    "seconds": 7.982205166947097
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": null,
+  "lps_mode": "TWR",
+  "link_lost": null,
+  "drone_restarted": false,
+  "drone_crashed": false,
+  "deck_reset": true,
+  "firmware_counts": {
+    "deck_reconfigs": 6,
+    "deck_bad_frames": 12,
+    "deck_irq_backoff": 24,
+    "radio_rx_dropped": 0,
+    "twr_implausible": 15,
+    "twr_median_rej": 0,
+    "twr_bad_anchor_pos": 2,
+    "syslink_rx_dropped": 0,
+    "syslink_checksum_errors": 0
+  },
+  "checkpoint": "logs/2025-04-19_16-16-17",
+  "report_only": [
+    "LPS lost",
+    "crashed",
+    "flying away",
+    "no state estimate",
+    "off target",
+    "upside down"
+  ],
+  "notices": [
+    "LPS lost (position uncertainty 17 cm) at t = 9.9 s",
+    "1.51 m from the setpoint at t = 17.9 s",
+    "flying away (2.01 m from the setpoint) at t = 18.3 s",
+    "upside down (tilted 100 deg) at t = 20.1 s",
+    "crashed (lying tilted 158 deg on the floor) at t = 22.4 s"
+  ]
+}

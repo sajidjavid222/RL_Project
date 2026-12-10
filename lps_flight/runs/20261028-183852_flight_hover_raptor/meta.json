@@ -1,0 +1,41 @@
+{
+  "source": "flight",
+  "mission": "hover",
+  "mission_name": "hover 1 m 20 s",
+  "scored": [
+    "hover"
+  ],
+  "controller": "raptor",
+  "firmware": "rl-tools",
+  "result": "landed early: LPS lost (position uncertainty 17 cm)",
+  "start": [
+    2.412,
+    3.355,
+    -0.342
+  ],
+  "date": "2026-10-28T18:38:52",
+  "score": {
+    "rms": 0.041375349078881324,
+    "rms_xy": 0.023991720735052575,
+    "rms_z": 0.03370929912606511,
+    "max": 0.04391957652404764,
+    "seconds": 0.35739075008314103
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.5,
+  "lps_mode": "TDoA2",
+  "link_lost": null,
+  "drone_restarted": false,
+  "drone_crashed": false,
+  "deck_reset": true
+}

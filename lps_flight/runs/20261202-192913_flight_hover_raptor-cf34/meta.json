@@ -1,0 +1,39 @@
+{
+  "source": "flight",
+  "mission": "hover",
+  "mission_name": "hover 1 m 20 s",
+  "scored": [
+    "hover"
+  ],
+  "controller": "raptor-cf34",
+  "firmware": "rl-tools",
+  "result": "stopped before take-off: no state estimate from the drone",
+  "start": [
+    2.529,
+    3.36,
+    0.152
+  ],
+  "date": "2026-12-02T19:29:13",
+  "score": null,
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TWR",
+  "link_lost": null,
+  "drone_restarted": false,
+  "drone_crashed": false,
+  "deck_reset": false,
+  "firmware_counts": {},
+  "checkpoint": null,
+  "report_only": [],
+  "notices": []
+}

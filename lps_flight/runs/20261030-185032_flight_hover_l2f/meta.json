@@ -1,0 +1,48 @@
+{
+  "source": "flight",
+  "mission": "hover",
+  "mission_name": "hover 1 m 20 s",
+  "scored": [
+    "hover"
+  ],
+  "controller": "l2f",
+  "firmware": "rl-tools",
+  "result": "motors cut: Ctrl-C",
+  "start": [
+    2.374,
+    3.34,
+    0.128
+  ],
+  "date": "2026-10-30T18:50:32",
+  "score": {
+    "rms": 0.4810161592922364,
+    "rms_xy": 0.47492928081505636,
+    "rms_z": 0.076280559284443,
+    "max": 1.4880216385325833,
+    "seconds": 9.337391625042073
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.5,
+  "lps_mode": "TWR",
+  "link_lost": null,
+  "drone_restarted": false,
+  "drone_crashed": false,
+  "deck_reset": false,
+  "firmware_counts": {
+    "deck_reconfigs": 0,
+    "deck_bad_frames": 0,
+    "deck_irq_backoff": 2,
+    "radio_rx_dropped": 0
+  },
+  "checkpoint": "l2f-paper/2023_10_25_15_52_51_d+o+a+r+h+c+f+w+e-_001_actor_000000003000000"
+}

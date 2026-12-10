@@ -1,0 +1,99 @@
+{
+ "pid": {
+  "completed": 8,
+  "attempts": 21,
+  "positioning / telemetry lost": 7,
+  "too far from setpoint": 3,
+  "stopped by operator": 3
+ },
+ "('pid', 'hover')": {
+  "completed": 2,
+  "attempts": 2
+ },
+ "('pid', 'figure8')": {
+  "completed": 2,
+  "attempts": 2
+ },
+ "('pid', 'helix')": {
+  "completed": 2,
+  "attempts": 7,
+  "positioning / telemetry lost": 3,
+  "too far from setpoint": 2
+ },
+ "('pid', 'rectangle')": {
+  "too far from setpoint": 1,
+  "attempts": 10,
+  "completed": 2,
+  "stopped by operator": 3,
+  "positioning / telemetry lost": 4
+ },
+ "prev": {
+  "too far from setpoint": 4,
+  "attempts": 26,
+  "positioning / telemetry lost": 7,
+  "completed": 9,
+  "stopped by operator": 4,
+  "flipped": 2
+ },
+ "('prev', 'hover')": {
+  "too far from setpoint": 1,
+  "attempts": 7,
+  "positioning / telemetry lost": 2,
+  "completed": 2,
+  "flipped": 2
+ },
+ "('prev', 'figure8')": {
+  "too far from setpoint": 1,
+  "attempts": 8,
+  "completed": 3,
+  "stopped by operator": 3,
+  "positioning / telemetry lost": 1
+ },
+ "cf34": {
+  "positioning / telemetry lost": 12,
+  "attempts": 31,
+  "flipped": 2,
+  "completed": 14,
+  "too far from setpoint": 1,
+  "low battery": 1,
+  "stopped by operator": 1
+ },
+ "('cf34', 'hover')": {
+  "positioning / telemetry lost": 5,
+  "attempts": 12,
+  "flipped": 1,
+  "completed": 5,
+  "too far from setpoint": 1
+ },
+ "('cf34', 'figure8')": {
+  "completed": 5,
+  "attempts": 10,
+  "flipped": 1,
+  "low battery": 1,
+  "positioning / telemetry lost": 3
+ },
+ "('cf34', 'helix')": {
+  "positioning / telemetry lost": 1,
+  "attempts": 3,
+  "completed": 2
+ },
+ "('cf34', 'rectangle')": {
+  "completed": 2,
+  "attempts": 6,
+  "positioning / telemetry lost": 3,
+  "stopped by operator": 1
+ },
+ "('prev', 'rectangle')": {
+  "positioning / telemetry lost": 1,
+  "attempts": 4,
+  "completed": 2,
+  "too far from setpoint": 1
+ },
+ "('prev', 'helix')": {
+  "completed": 2,
+  "attempts": 7,
+  "too far from setpoint": 1,
+  "positioning / telemetry lost": 3,
+  "stopped by operator": 1
+ }
+}

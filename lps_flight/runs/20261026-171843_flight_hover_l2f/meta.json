@@ -1,0 +1,38 @@
+{
+  "source": "flight",
+  "mission": "hover",
+  "mission_name": "hover 1 m 20 s",
+  "scored": [
+    "hover"
+  ],
+  "controller": "l2f",
+  "firmware": "rl-tools",
+  "result": "motors cut: state estimate stale (radio link?)",
+  "start": [
+    2.063,
+    3.109,
+    0.935
+  ],
+  "date": "2026-10-26T17:18:43",
+  "score": {
+    "rms": 0.09304449008253006,
+    "rms_xy": 0.08113333347614536,
+    "rms_z": 0.04554842844453171,
+    "max": 0.33681013271576676,
+    "seconds": 16.739942124928348
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TDoA2",
+  "link_lost": null
+}

@@ -1,0 +1,190 @@
+Large malloc: 274MB, total: 275 MB
+Loading dynamics parameters from: teachers/93.json
+Seed: 0
+Extrack Experiment: /Users/sajidjavid/RL_Project/raptor_retrain/run/experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000
+UI written to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/ui.esm.js"
+Saving Trajectories to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000000000/trajectories.json.gz"
+Step: 0/500000 Mean return: -68.562 Mean episode length: 28.61
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000000000/checkpoint.h5"
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000000000/checkpoint.h"
+Step: 5000/500000 Mean return: -70.6942 Mean episode length: 27.17
+Step: 10000/500000 Mean return: -69.6629 Mean episode length: 28.28
+Step: 15000/500000 Mean return: -41.3432 Mean episode length: 76.78
+Loop step: 20000, env step: 20000, SPS: 1004 (elapsed: 19.92 s)
+Step: 20000/500000 Mean return: -10.8033 Mean episode length: 113.2
+Step: 25000/500000 Mean return: 24.1389 Mean episode length: 148.58
+Loop step: 30000, env step: 30000, SPS: 697.993 (elapsed: 34.247 s)
+Step: 30000/500000 Mean return: 258.642 Mean episode length: 447.77
+Step: 35000/500000 Mean return: 198.64 Mean episode length: 479.41
+Loop step: 40000, env step: 40000, SPS: 641.77 (elapsed: 49.829 s)
+Step: 40000/500000 Mean return: 412.511 Mean episode length: 500
+Step: 45000/500000 Mean return: 499.597 Mean episode length: 500
+Loop step: 50000, env step: 50000, SPS: 521.424 (elapsed: 69.007 s)
+Saving Trajectories to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000050000/trajectories.json.gz"
+Step: 50000/500000 Mean return: 397.098 Mean episode length: 500
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000050000/checkpoint.h5"
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000050000/checkpoint.h"
+Step: 55000/500000 Mean return: 479.677 Mean episode length: 500
+Loop step: 60000, env step: 60000, SPS: 386.571 (elapsed: 94.875 s)
+Step: 60000/500000 Mean return: 157.114 Mean episode length: 323.15
+Step: 65000/500000 Mean return: 163.172 Mean episode length: 337.78
+Loop step: 70000, env step: 70000, SPS: 550.124 (elapsed: 113.053 s)
+Step: 70000/500000 Mean return: 284.048 Mean episode length: 481.34
+Step: 75000/500000 Mean return: 409.632 Mean episode length: 500
+Loop step: 80000, env step: 80000, SPS: 356.351 (elapsed: 141.115 s)
+Step: 80000/500000 Mean return: 443.017 Mean episode length: 500
+Step: 85000/500000 Mean return: 495.053 Mean episode length: 500
+Loop step: 90000, env step: 90000, SPS: 304.614 (elapsed: 173.944 s)
+Step: 90000/500000 Mean return: 547.751 Mean episode length: 500
+Step: 95000/500000 Mean return: 601.637 Mean episode length: 500
+Loop step: 100000, env step: 100000, SPS: 466.633 (elapsed: 195.374 s)
+Saving Trajectories to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000100000/trajectories.json.gz"
+Step: 100000/500000 Mean return: 581.43 Mean episode length: 500
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000100000/checkpoint.h5"
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000100000/checkpoint.h"
+Step: 105000/500000 Mean return: 536.687 Mean episode length: 495.34
+Loop step: 110000, env step: 110000, SPS: 331.774 (elapsed: 225.515 s)
+Step: 110000/500000 Mean return: 604.377 Mean episode length: 500
+Step: 115000/500000 Mean return: 531.48 Mean episode length: 500
+Loop step: 120000, env step: 120000, SPS: 458.467 (elapsed: 247.327 s)
+Step: 120000/500000 Mean return: 543.411 Mean episode length: 500
+Step: 125000/500000 Mean return: 567.095 Mean episode length: 500
+Loop step: 130000, env step: 130000, SPS: 367.047 (elapsed: 274.571 s)
+Step: 130000/500000 Mean return: 566.385 Mean episode length: 500
+Step: 135000/500000 Mean return: 546.021 Mean episode length: 500
+Loop step: 140000, env step: 140000, SPS: 444.453 (elapsed: 297.071 s)
+Step: 140000/500000 Mean return: 557.582 Mean episode length: 500
+Step: 145000/500000 Mean return: 637.771 Mean episode length: 500
+Loop step: 150000, env step: 150000, SPS: 605.104 (elapsed: 313.597 s)
+Saving Trajectories to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000150000/trajectories.json.gz"
+Step: 150000/500000 Mean return: 622.671 Mean episode length: 500
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000150000/checkpoint.h5"
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000150000/checkpoint.h"
+Step: 155000/500000 Mean return: 610.075 Mean episode length: 500
+Loop step: 160000, env step: 160000, SPS: 543.738 (elapsed: 331.988 s)
+Step: 160000/500000 Mean return: 629.057 Mean episode length: 500
+Step: 165000/500000 Mean return: 653.54 Mean episode length: 500
+Loop step: 170000, env step: 170000, SPS: 437.433 (elapsed: 354.849 s)
+Step: 170000/500000 Mean return: 636.222 Mean episode length: 500
+Step: 175000/500000 Mean return: 594.749 Mean episode length: 500
+Loop step: 180000, env step: 180000, SPS: 501.496 (elapsed: 374.789 s)
+Step: 180000/500000 Mean return: 615.05 Mean episode length: 500
+Step: 185000/500000 Mean return: 632.355 Mean episode length: 500
+Loop step: 190000, env step: 190000, SPS: 600.738 (elapsed: 391.435 s)
+Step: 190000/500000 Mean return: 647.847 Mean episode length: 500
+Step: 195000/500000 Mean return: 624.042 Mean episode length: 500
+Loop step: 200000, env step: 200000, SPS: 567.857 (elapsed: 409.045 s)
+Saving Trajectories to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000200000/trajectories.json.gz"
+Step: 200000/500000 Mean return: 646.609 Mean episode length: 500
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000200000/checkpoint.h5"
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000200000/checkpoint.h"
+Step: 205000/500000 Mean return: 605.669 Mean episode length: 500
+Loop step: 210000, env step: 210000, SPS: 444.829 (elapsed: 431.526 s)
+Step: 210000/500000 Mean return: 625.453 Mean episode length: 500
+Step: 215000/500000 Mean return: 636.251 Mean episode length: 500
+Loop step: 220000, env step: 220000, SPS: 440.931 (elapsed: 454.205 s)
+Step: 220000/500000 Mean return: 607.459 Mean episode length: 500
+Step: 225000/500000 Mean return: 640.428 Mean episode length: 500
+Loop step: 230000, env step: 230000, SPS: 440.224 (elapsed: 476.921 s)
+Step: 230000/500000 Mean return: 657.077 Mean episode length: 500
+Step: 235000/500000 Mean return: 611.709 Mean episode length: 500
+Loop step: 240000, env step: 240000, SPS: 555.733 (elapsed: 494.915 s)
+Step: 240000/500000 Mean return: 639.495 Mean episode length: 500
+Step: 245000/500000 Mean return: 628.823 Mean episode length: 500
+Loop step: 250000, env step: 250000, SPS: 596.301 (elapsed: 511.685 s)
+Saving Trajectories to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000250000/trajectories.json.gz"
+Step: 250000/500000 Mean return: 642.298 Mean episode length: 500
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000250000/checkpoint.h5"
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000250000/checkpoint.h"
+Step: 255000/500000 Mean return: 646.934 Mean episode length: 500
+Loop step: 260000, env step: 260000, SPS: 328.306 (elapsed: 542.144 s)
+Step: 260000/500000 Mean return: 598.394 Mean episode length: 500
+Step: 265000/500000 Mean return: 629.396 Mean episode length: 500
+Loop step: 270000, env step: 270000, SPS: 453.406 (elapsed: 564.2 s)
+Step: 270000/500000 Mean return: 619.028 Mean episode length: 500
+Step: 275000/500000 Mean return: 625.28 Mean episode length: 500
+Loop step: 280000, env step: 280000, SPS: 551.461 (elapsed: 582.333 s)
+Step: 280000/500000 Mean return: 612.263 Mean episode length: 500
+Step: 285000/500000 Mean return: 629.611 Mean episode length: 500
+Loop step: 290000, env step: 290000, SPS: 459.762 (elapsed: 604.084 s)
+Step: 290000/500000 Mean return: 620.712 Mean episode length: 500
+Step: 295000/500000 Mean return: 650.419 Mean episode length: 500
+Loop step: 300000, env step: 300000, SPS: 282.867 (elapsed: 639.436 s)
+Saving Trajectories to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000300000/trajectories.json.gz"
+Step: 300000/500000 Mean return: 637.966 Mean episode length: 500
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000300000/checkpoint.h5"
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000300000/checkpoint.h"
+Step: 305000/500000 Mean return: 614.524 Mean episode length: 500
+Loop step: 310000, env step: 310000, SPS: 356.957 (elapsed: 667.451 s)
+Step: 310000/500000 Mean return: 635.439 Mean episode length: 500
+Step: 315000/500000 Mean return: 655.752 Mean episode length: 500
+Loop step: 320000, env step: 320000, SPS: 436.087 (elapsed: 690.382 s)
+Step: 320000/500000 Mean return: 654.174 Mean episode length: 500
+Step: 325000/500000 Mean return: 633.441 Mean episode length: 500
+Loop step: 330000, env step: 330000, SPS: 562.859 (elapsed: 708.148 s)
+Step: 330000/500000 Mean return: 655.007 Mean episode length: 500
+Step: 335000/500000 Mean return: 650.005 Mean episode length: 500
+Loop step: 340000, env step: 340000, SPS: 586.02 (elapsed: 725.213 s)
+Step: 340000/500000 Mean return: 647.598 Mean episode length: 500
+Step: 345000/500000 Mean return: 654.491 Mean episode length: 500
+Loop step: 350000, env step: 350000, SPS: 652.155 (elapsed: 740.546 s)
+Saving Trajectories to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000350000/trajectories.json.gz"
+Step: 350000/500000 Mean return: 650.79 Mean episode length: 500
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000350000/checkpoint.h5"
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000350000/checkpoint.h"
+Step: 355000/500000 Mean return: 647.567 Mean episode length: 500
+Loop step: 360000, env step: 360000, SPS: 355.773 (elapsed: 768.654 s)
+Step: 360000/500000 Mean return: 672.699 Mean episode length: 500
+Step: 365000/500000 Mean return: 673.031 Mean episode length: 500
+Loop step: 370000, env step: 370000, SPS: 494.708 (elapsed: 788.868 s)
+Step: 370000/500000 Mean return: 663.372 Mean episode length: 500
+Step: 375000/500000 Mean return: 652.478 Mean episode length: 500
+Loop step: 380000, env step: 380000, SPS: 619.08 (elapsed: 805.021 s)
+Step: 380000/500000 Mean return: 647.824 Mean episode length: 500
+Step: 385000/500000 Mean return: 637.767 Mean episode length: 500
+Loop step: 390000, env step: 390000, SPS: 609.456 (elapsed: 821.429 s)
+Step: 390000/500000 Mean return: 642.81 Mean episode length: 500
+Step: 395000/500000 Mean return: 615.119 Mean episode length: 500
+Loop step: 400000, env step: 400000, SPS: 538.978 (elapsed: 839.983 s)
+Saving Trajectories to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000400000/trajectories.json.gz"
+Step: 400000/500000 Mean return: 643.843 Mean episode length: 500
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000400000/checkpoint.h5"
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000400000/checkpoint.h"
+Step: 405000/500000 Mean return: 612.518 Mean episode length: 500
+Loop step: 410000, env step: 410000, SPS: 284.067 (elapsed: 875.186 s)
+Step: 410000/500000 Mean return: 592.962 Mean episode length: 500
+Step: 415000/500000 Mean return: 602.902 Mean episode length: 500
+Loop step: 420000, env step: 420000, SPS: 507.942 (elapsed: 894.873 s)
+Step: 420000/500000 Mean return: 607.661 Mean episode length: 500
+Step: 425000/500000 Mean return: 646.732 Mean episode length: 500
+Loop step: 430000, env step: 430000, SPS: 571.568 (elapsed: 912.369 s)
+Step: 430000/500000 Mean return: 638.347 Mean episode length: 500
+Step: 435000/500000 Mean return: 654.651 Mean episode length: 500
+Loop step: 440000, env step: 440000, SPS: 494.968 (elapsed: 932.572 s)
+Step: 440000/500000 Mean return: 662.256 Mean episode length: 500
+Step: 445000/500000 Mean return: 639.596 Mean episode length: 500
+Loop step: 450000, env step: 450000, SPS: 527.427 (elapsed: 951.532 s)
+Saving Trajectories to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000450000/trajectories.json.gz"
+Step: 450000/500000 Mean return: 660.907 Mean episode length: 500
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000450000/checkpoint.h5"
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000450000/checkpoint.h"
+Step: 455000/500000 Mean return: 657.743 Mean episode length: 500
+Loop step: 460000, env step: 460000, SPS: 598.169 (elapsed: 968.25 s)
+Step: 460000/500000 Mean return: 683.058 Mean episode length: 500
+Step: 465000/500000 Mean return: 654.904 Mean episode length: 500
+Loop step: 470000, env step: 470000, SPS: 664.677 (elapsed: 983.295 s)
+Step: 470000/500000 Mean return: 654.442 Mean episode length: 500
+Step: 475000/500000 Mean return: 653.097 Mean episode length: 500
+Loop step: 480000, env step: 480000, SPS: 672.013 (elapsed: 998.175 s)
+Step: 480000/500000 Mean return: 641.737 Mean episode length: 500
+Step: 485000/500000 Mean return: 627.343 Mean episode length: 500
+Loop step: 490000, env step: 490000, SPS: 697.973 (elapsed: 1012.5 s)
+Step: 490000/500000 Mean return: 604.385 Mean episode length: 500
+Step: 495000/500000 Mean return: 607.603 Mean episode length: 500
+Loop step: 500000, env step: 500000, SPS: 824.642 (elapsed: 1024.63 s)
+Saving Trajectories to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000500000/trajectories.json.gz"
+Step: 500000/500000 Mean return: 645.238 Mean episode length: 500
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000500000/checkpoint.h5"
+Checkpointing to: "experiments/cf34/1421037_foundation-policy-pre-training_dynamics-id/93/0000/steps/000000000500000/checkpoint.h"
+Time: 1027.81s
+metra: METRA_URL not set, metric logging disabled

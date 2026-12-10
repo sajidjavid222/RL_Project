@@ -1,0 +1,55 @@
+{
+  "source": "flight",
+  "mission": "figure8",
+  "mission_name": "figure8 x1 at 1 m, 8 s/lap x1",
+  "scored": [
+    "figure8"
+  ],
+  "controller": "raptor-cf34",
+  "firmware": "rl-tools",
+  "result": "completed",
+  "start": [
+    2.288,
+    3.287,
+    0.131
+  ],
+  "date": "2026-11-19T16:20:17",
+  "score": {
+    "rms": 0.21108350033670148,
+    "rms_xy": 0.20891425249178375,
+    "rms_z": 0.030184088858096602,
+    "max": 0.3194373860121234,
+    "seconds": 7.980666042014491
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TWR",
+  "link_lost": null,
+  "drone_restarted": false,
+  "drone_crashed": false,
+  "deck_reset": false,
+  "firmware_counts": {
+    "deck_reconfigs": 0,
+    "deck_bad_frames": 0,
+    "deck_irq_backoff": 0,
+    "radio_rx_dropped": 0,
+    "twr_implausible": 0,
+    "twr_median_rej": 1,
+    "twr_bad_anchor_pos": 0,
+    "syslink_rx_dropped": 0,
+    "syslink_checksum_errors": 0
+  },
+  "checkpoint": null,
+  "report_only": [],
+  "notices": []
+}

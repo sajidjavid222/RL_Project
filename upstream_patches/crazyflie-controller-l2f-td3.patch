@@ -1,0 +1,24 @@
+diff --git a/rl_tools_inference_executor.cpp b/rl_tools_inference_executor.cpp
+index 9ad5591..da4d266 100644
+--- a/rl_tools_inference_executor.cpp
++++ b/rl_tools_inference_executor.cpp
+@@ -32,12 +32,15 @@ struct RL_TOOLS_INFERENCE_APPLICATIONS_L2F_CONFIG{
+     static auto& policy() {
+         return rlt::checkpoint::actor::module;
+     }
+-    static constexpr TI ACTION_HISTORY_LENGTH = 1;
+-    static constexpr TI CONTROL_INTERVAL_INTERMEDIATE_NS = 1 * 1000 * 1000; // Inference is at 500hz
++    static constexpr TI ACTION_HISTORY_LENGTH = 32;
++    // L2F: evaluate the policy only at its native 100 Hz (as trained, and as sim_lps.py flies it). The RAPTOR
++    // settings (every 1 ms controller call, FORCE_SYNC_INTERMEDIATE) cost ~0.75 ms per call with this 13.8k-
++    // parameter network: the stabilizer task then starves the rest of the firmware and the watchdog resets it.
++    static constexpr TI CONTROL_INTERVAL_INTERMEDIATE_NS = 10 * 1000 * 1000;
+     static constexpr TI CONTROL_INTERVAL_NATIVE_NS = 10 * 1000 * 1000; // Training is 100hz
+     static constexpr TI TIMING_STATS_NUM_STEPS = 100;
+-    static constexpr bool FORCE_SYNC_INTERMEDIATE = true;
+-    static constexpr TI FORCE_SYNC_NATIVE = 10;
++    static constexpr bool FORCE_SYNC_INTERMEDIATE = false;
++    static constexpr TI FORCE_SYNC_NATIVE = 1; // every policy step is a native step
+     static constexpr bool FORCE_SYNC_NATIVE_RUNTIME = false;
+     static constexpr bool DYNAMIC_ALLOCATION = false;
+     struct WARNING_LEVELS: rlt::inference::executor::WarningLevelsDefault<TYPE_POLICY>{

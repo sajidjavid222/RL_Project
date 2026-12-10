@@ -1,0 +1,34 @@
+{
+  "source": "sim",
+  "mission": "helix",
+  "mission_name": "helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",
+  "scored": [
+    "helix"
+  ],
+  "controller": "raptor",
+  "firmware": "sim",
+  "result": "completed",
+  "start": [
+    2.45,
+    3.35
+  ],
+  "date": "2026-10-09T14:57:05",
+  "score": {
+    "rms": 0.06372799151884546,
+    "rms_xy": 0.04242585608380523,
+    "rms_z": 0.047553166441177026,
+    "max": 0.15129022703125317,
+    "seconds": 17.980000000001787
+  },
+  "score_true": {
+    "rms": 0.07991634512101047,
+    "rms_xy": 0.05185082683616919,
+    "rms_z": 0.060812120287867366,
+    "max": 0.1419057974122455,
+    "seconds": 17.980000000001787
+  },
+  "noise": 1.0,
+  "mass_scale": 1.0,
+  "yaw_error": 0.0,
+  "seed": 0
+}

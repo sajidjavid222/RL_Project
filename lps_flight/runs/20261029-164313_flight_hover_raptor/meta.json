@@ -1,0 +1,47 @@
+{
+  "source": "flight",
+  "mission": "hover",
+  "mission_name": "hover 1 m 20 s",
+  "scored": [
+    "hover"
+  ],
+  "controller": "raptor",
+  "firmware": "rl-tools",
+  "result": "motors cut: upside down (tilted 101 deg)",
+  "start": [
+    2.466,
+    3.397,
+    -0.258
+  ],
+  "date": "2026-10-29T16:43:13",
+  "score": {
+    "rms": 0.4415525603922921,
+    "rms_xy": 0.05463249693873083,
+    "rms_z": 0.43815973556139126,
+    "max": 1.2258753724641467,
+    "seconds": 1.4782880420098081
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.5,
+  "lps_mode": "TDoA2",
+  "link_lost": null,
+  "drone_restarted": false,
+  "drone_crashed": false,
+  "deck_reset": true,
+  "firmware_counts": {
+    "deck_reconfigs": 0,
+    "deck_bad_frames": 0,
+    "deck_irq_backoff": 0,
+    "radio_rx_dropped": 0
+  }
+}

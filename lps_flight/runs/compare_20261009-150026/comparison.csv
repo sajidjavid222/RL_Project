@@ -1,0 +1,9 @@
+run,source,mission,controller,firmware,result,rms_cm,rms_xy_cm,rms_z_cm,max_cm,scored_s,true_rms_cm
+20261009-145659_sim_rectangle,sim,rectangle at 1.4 m,raptor,sim,completed,5.80,3.24,4.81,12.12,84.0,8.95
+20261009-145703_sim_figure8,sim,"figure8 x1 at 1 m, 8 s/lap x1",raptor,sim,completed,13.76,12.52,5.71,27.20,8.0,14.93
+20261009-145704_sim_helix,sim,"helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",raptor,sim,completed,6.37,4.24,4.76,15.13,18.0,7.99
+20261009-145706_sim_rectangle_l2f,sim,rectangle at 1.4 m,l2f,sim,completed,13.67,13.02,4.15,22.94,84.0,16.72
+20261009-145713_sim_figure8_l2f,sim,"figure8 x1 at 1 m, 8 s/lap x1",l2f,sim,completed,16.75,16.22,4.14,34.65,8.0,16.30
+20261009-145717_sim_helix_l2f,sim,"helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",l2f,sim,completed,13.89,13.25,4.17,22.23,18.0,15.77
+20261009-145728_sim_hover,sim,hover 1 m 20 s,raptor,sim,completed,5.46,2.83,4.67,13.39,20.0,7.57
+20261009-145729_sim_hover_l2f,sim,hover 1 m 20 s,l2f,sim,completed,13.54,12.89,4.15,22.49,20.0,15.65

@@ -1,0 +1,68 @@
+{
+  "source": "flight",
+  "mission": "rectangle",
+  "mission_name": "rectangle 1x1 m at 1 m, 3 s moves + 1 s holds",
+  "scored": [
+    "goto1",
+    "hold1",
+    "goto2",
+    "hold2",
+    "goto3",
+    "hold3",
+    "goto4",
+    "hold4",
+    "goto5",
+    "hold5",
+    "goto6",
+    "hold6",
+    "goto7",
+    "hold7"
+  ],
+  "controller": "raptor",
+  "firmware": "rl-tools",
+  "result": "landed early: no state estimate from the drone (blind landing)",
+  "start": [
+    2.475,
+    3.39,
+    0.15
+  ],
+  "date": "2026-12-02T18:23:00",
+  "score": {
+    "rms": 0.15750197591860748,
+    "rms_xy": 0.12889951009394546,
+    "rms_z": 0.0905085007930552,
+    "max": 0.4398584042508175,
+    "seconds": 23.66004020802211
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TWR",
+  "link_lost": null,
+  "drone_restarted": false,
+  "drone_crashed": false,
+  "deck_reset": true,
+  "firmware_counts": {
+    "deck_reconfigs": 12,
+    "deck_bad_frames": 0,
+    "deck_irq_backoff": 72,
+    "radio_rx_dropped": 0,
+    "twr_implausible": 16,
+    "twr_median_rej": 5,
+    "twr_bad_anchor_pos": 1,
+    "syslink_rx_dropped": 0,
+    "syslink_checksum_errors": 0
+  },
+  "checkpoint": "logs/2025-04-19_16-16-17",
+  "report_only": [],
+  "notices": []
+}

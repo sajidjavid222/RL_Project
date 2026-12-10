@@ -1,0 +1,50 @@
+{
+  "source": "flight",
+  "mission": "rectangle",
+  "mission_name": "rectangle 1x1 m at 1 m, 3 s moves + 1 s holds",
+  "scored": [
+    "goto1",
+    "hold1",
+    "goto2",
+    "hold2",
+    "goto3",
+    "hold3",
+    "goto4",
+    "hold4",
+    "goto5",
+    "hold5",
+    "goto6",
+    "hold6",
+    "goto7",
+    "hold7"
+  ],
+  "controller": "pid-stock",
+  "firmware": "stock",
+  "result": "motors cut: Ctrl-C",
+  "start": [
+    2.424,
+    3.424,
+    -0.077
+  ],
+  "date": "2026-10-13T18:16:35",
+  "score": {
+    "rms": 0.03931534631211668,
+    "rms_xy": 0.01558064799436524,
+    "rms_z": 0.03609625830633072,
+    "max": 0.05229037768154078,
+    "seconds": 0.7372700830019312
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TDoA2"
+}

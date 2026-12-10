@@ -1,0 +1,37 @@
+{
+  "source": "flight",
+  "mission": "figure8",
+  "mission_name": "figure8 x1 at 1 m, 8 s/lap x1",
+  "scored": [
+    "figure8"
+  ],
+  "controller": "pid-stock",
+  "firmware": "stock",
+  "result": "completed",
+  "start": [
+    2.458,
+    3.465,
+    -0.245
+  ],
+  "date": "2026-10-12T19:20:45",
+  "score": {
+    "rms": 0.483952450034964,
+    "rms_xy": 0.4581594557547126,
+    "rms_z": 0.15588421022473675,
+    "max": 0.7813781484453526,
+    "seconds": 7.980567292004707
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TDoA2"
+}

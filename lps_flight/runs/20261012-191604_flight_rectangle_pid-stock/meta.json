@@ -1,0 +1,50 @@
+{
+  "source": "flight",
+  "mission": "rectangle",
+  "mission_name": "rectangle at 1.4 m",
+  "scored": [
+    "goto1",
+    "hold1",
+    "goto2",
+    "hold2",
+    "goto3",
+    "hold3",
+    "goto4",
+    "hold4",
+    "goto5",
+    "hold5",
+    "goto6",
+    "hold6",
+    "goto7",
+    "hold7"
+  ],
+  "controller": "pid-stock",
+  "firmware": "stock",
+  "result": "motors cut: state estimate stale (radio link?)",
+  "start": [
+    2.402,
+    3.349,
+    -0.11
+  ],
+  "date": "2026-10-12T19:16:04",
+  "score": {
+    "rms": 0.27760587837944783,
+    "rms_xy": 0.18218985816945155,
+    "rms_z": 0.20945615123700695,
+    "max": 0.8142959717514017,
+    "seconds": 58.97780562500702
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TDoA2"
+}

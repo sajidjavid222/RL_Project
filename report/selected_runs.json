@@ -1,0 +1,362 @@
+{
+ "pid/hover": [
+  {
+   "id": "20261012-184502",
+   "mode": "TDoA2",
+   "name": "hover 1 m 20 s",
+   "result": "completed",
+   "rms": 14.291489768718238,
+   "rms_xy": 8.790071244056112,
+   "rms_z": 11.268599173535101,
+   "max": 21.078128485298777,
+   "seconds": 19.980263458986883,
+   "vbat_mean": 3.4089429,
+   "vbat_min": 3.3457,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261012-184502_flight_hover_pid-stock"
+  },
+  {
+   "id": "20261012-183703",
+   "mode": "TDoA2",
+   "name": "hover 1 m 20 s",
+   "result": "completed",
+   "rms": 15.656345542414583,
+   "rms_xy": 7.556575479605016,
+   "rms_z": 13.712013811417972,
+   "max": 29.336183565563783,
+   "seconds": 19.97994279199338,
+   "vbat_mean": 3.5302252,
+   "vbat_min": 3.4844,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261012-183703_flight_hover_pid-stock"
+  }
+ ],
+ "pid/rectangle": [
+  {
+   "id": "20261013-183455",
+   "mode": "TDoA2",
+   "name": "rectangle 1x1 m at 1 m, 3 s moves + 1 s holds",
+   "result": "completed",
+   "rms": 18.311897652242692,
+   "rms_xy": 16.725214949235934,
+   "rms_z": 7.456056633909529,
+   "max": 41.98412325497986,
+   "seconds": 27.976994249998825,
+   "vbat_mean": 3.1622047857142856,
+   "vbat_min": 2.9883,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261013-183455_flight_rectangle_pid-stock"
+  },
+  {
+   "id": "20261013-181350",
+   "mode": "TDoA2",
+   "name": "rectangle 1x1 m at 1 m, 3 s moves + 1 s holds",
+   "result": "completed",
+   "rms": 18.70309693832202,
+   "rms_xy": 17.640256714609144,
+   "rms_z": 6.21507667908913,
+   "max": 53.952319429801875,
+   "seconds": 27.980978250008775,
+   "vbat_mean": 3.209948857142858,
+   "vbat_min": 3.0977,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261013-181350_flight_rectangle_pid-stock"
+  }
+ ],
+ "pid/figure8": [
+  {
+   "id": "20261012-192216",
+   "mode": "TDoA2",
+   "name": "figure8 x1 at 1 m, 8 s/lap x1",
+   "result": "completed",
+   "rms": 45.85801813507903,
+   "rms_xy": 43.348351517895104,
+   "rms_z": 14.962561544008377,
+   "max": 67.4029723098536,
+   "seconds": 7.977849791001063,
+   "vbat_mean": 3.48794975,
+   "vbat_min": 3.4629,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261012-192216_flight_figure8_pid-stock"
+  },
+  {
+   "id": "20261012-192045",
+   "mode": "TDoA2",
+   "name": "figure8 x1 at 1 m, 8 s/lap x1",
+   "result": "completed",
+   "rms": 48.3952450034964,
+   "rms_xy": 45.81594557547126,
+   "rms_z": 15.588421022473675,
+   "max": 78.13781484453526,
+   "seconds": 7.980567292004707,
+   "vbat_mean": 3.5125327499999996,
+   "vbat_min": 3.4883,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261012-192045_flight_figure8_pid-stock"
+  }
+ ],
+ "pid/helix": [
+  {
+   "id": "20261013-175240",
+   "mode": "TDoA2",
+   "name": "helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",
+   "result": "completed",
+   "rms": 28.940294450500215,
+   "rms_xy": 26.702234308607288,
+   "rms_z": 11.159360457028402,
+   "max": 53.8160585232425,
+   "seconds": 17.982414625003003,
+   "vbat_mean": 3.4669396666666668,
+   "vbat_min": 3.3633,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261013-175240_flight_helix_pid-stock"
+  },
+  {
+   "id": "20261012-192436",
+   "mode": "TDoA2",
+   "name": "helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",
+   "result": "completed",
+   "rms": 41.17052883145349,
+   "rms_xy": 34.521982926020925,
+   "rms_z": 22.433125932804447,
+   "max": 74.76736103404711,
+   "seconds": 17.98068541599787,
+   "vbat_mean": 3.4967707777777775,
+   "vbat_min": 3.4414,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261012-192436_flight_helix_pid-stock"
+  }
+ ],
+ "prev/hover": [
+  {
+   "id": "20261030-192340",
+   "mode": "TWR",
+   "name": "hover 1 m 20 s",
+   "result": "completed",
+   "rms": 14.798050346794597,
+   "rms_xy": 10.589733677429884,
+   "rms_z": 10.336335651834021,
+   "max": 18.781288789147204,
+   "seconds": 19.98404108302202,
+   "vbat_mean": 3.2579792000000007,
+   "vbat_min": 3.2363,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261030-192340_flight_hover_raptor"
+  },
+  {
+   "id": "20261104-174951",
+   "mode": "TWR",
+   "name": "hover 1 m 20 s",
+   "result": "completed",
+   "rms": 16.368128968475506,
+   "rms_xy": 12.44139186499485,
+   "rms_z": 10.636137193092567,
+   "max": 28.687926876297144,
+   "seconds": 19.97976566699799,
+   "vbat_mean": 3.2970178999999997,
+   "vbat_min": 3.0508,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261104-174951_flight_hover_raptor"
+  }
+ ],
+ "prev/rectangle": [
+  {
+   "id": "20261202-181958",
+   "mode": "TWR",
+   "name": "rectangle 1x1 m at 1 m, 3 s moves + 1 s holds",
+   "result": "completed",
+   "rms": 12.954398198578366,
+   "rms_xy": 10.820617542604403,
+   "rms_z": 7.122546502762352,
+   "max": 30.917787539338992,
+   "seconds": 27.97812491701916,
+   "vbat_mean": 3.4116959999999996,
+   "vbat_min": 3.3047,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261202-181958_flight_rectangle_raptor"
+  },
+  {
+   "id": "20261202-182300",
+   "mode": "TWR",
+   "name": "rectangle 1x1 m at 1 m, 3 s moves + 1 s holds",
+   "result": "landed early: no state estimate from the drone (blind landing)",
+   "rms": 15.750197591860749,
+   "rms_xy": 12.889951009394546,
+   "rms_z": 9.050850079305519,
+   "max": 43.985840425081754,
+   "seconds": 23.66004020802211,
+   "vbat_mean": 3.3127649493243245,
+   "vbat_min": 3.2051,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261202-182300_flight_rectangle_raptor"
+  }
+ ],
+ "prev/figure8": [
+  {
+   "id": "20261104-183120",
+   "mode": "TWR",
+   "name": "figure8 x1 at 1 m, 8 s/lap x1",
+   "result": "completed",
+   "rms": 25.289861462933512,
+   "rms_xy": 22.771268751313283,
+   "rms_z": 11.002109446366763,
+   "max": 44.430648741455904,
+   "seconds": 7.980822624987923,
+   "vbat_mean": 3.28459,
+   "vbat_min": 3.2246,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261104-183120_flight_figure8_raptor"
+  },
+  {
+   "id": "20261104-183224",
+   "mode": "TWR",
+   "name": "figure8 x1 at 1 m, 8 s/lap x1",
+   "result": "completed",
+   "rms": 28.810522086688344,
+   "rms_xy": 25.635042258867895,
+   "rms_z": 13.148794290489684,
+   "max": 49.368698701375386,
+   "seconds": 7.983715374954045,
+   "vbat_mean": 3.2230790000000002,
+   "vbat_min": 3.1562,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261104-183224_flight_figure8_raptor"
+  }
+ ],
+ "prev/helix": [
+  {
+   "id": "20261202-191729",
+   "mode": "TWR",
+   "name": "helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",
+   "result": "completed",
+   "rms": 9.743090105163095,
+   "rms_xy": 8.398919977374828,
+   "rms_z": 4.938213038233673,
+   "max": 18.22935830748314,
+   "seconds": 17.980324834003113,
+   "vbat_mean": 3.748800888888889,
+   "vbat_min": 3.6953,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261202-191729_flight_helix_raptor"
+  },
+  {
+   "id": "20261202-184329",
+   "mode": "TWR",
+   "name": "helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",
+   "result": "completed",
+   "rms": 12.57824594091865,
+   "rms_xy": 9.350429813331484,
+   "rms_z": 8.413188055439996,
+   "max": 21.810406164085208,
+   "seconds": 17.980010582949035,
+   "vbat_mean": 3.4704734444444445,
+   "vbat_min": 3.4102,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261202-184329_flight_helix_raptor"
+  }
+ ],
+ "cf34/hover": [
+  {
+   "id": "20261119-170623",
+   "mode": "TWR",
+   "name": "hover 1 m 20 s",
+   "result": "completed",
+   "rms": 8.022343003356456,
+   "rms_xy": 7.925130827210991,
+   "rms_z": 1.2451058730454685,
+   "max": 12.649136935063737,
+   "seconds": 19.971051374974195,
+   "vbat_mean": 3.7243516999999997,
+   "vbat_min": 3.6523,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261119-170623_flight_hover_raptor-cf34"
+  },
+  {
+   "id": "20261119-152021",
+   "mode": "TWR",
+   "name": "hover 1 m 20 s",
+   "result": "completed",
+   "rms": 9.807253919940315,
+   "rms_xy": 7.320136223478103,
+   "rms_z": 6.526701702997345,
+   "max": 23.494640284130046,
+   "seconds": 19.979171625047456,
+   "vbat_mean": 3.2195918999999997,
+   "vbat_min": 3.0625,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261119-152021_flight_hover_raptor-cf34"
+  }
+ ],
+ "cf34/rectangle": [
+  {
+   "id": "20261119-171333",
+   "mode": "TWR",
+   "name": "rectangle 1x1 m at 1 m, 3 s moves + 1 s holds",
+   "result": "completed",
+   "rms": 11.826507856816903,
+   "rms_xy": 11.504528184331406,
+   "rms_z": 2.7408245736048618,
+   "max": 29.487005255427768,
+   "seconds": 27.97855779202655,
+   "vbat_mean": 3.4403740714285713,
+   "vbat_min": 3.373,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261119-171333_flight_rectangle_raptor-cf34"
+  },
+  {
+   "id": "20261202-192253",
+   "mode": "TWR",
+   "name": "rectangle 1x1 m at 1 m, 3 s moves + 1 s holds",
+   "result": "completed",
+   "rms": 13.692274071328386,
+   "rms_xy": 13.348083881287737,
+   "rms_z": 3.0507418675591302,
+   "max": 29.583956007162058,
+   "seconds": 27.98034704197198,
+   "vbat_mean": 3.6012272857142857,
+   "vbat_min": 3.541,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261202-192253_flight_rectangle_raptor-cf34"
+  }
+ ],
+ "cf34/figure8": [
+  {
+   "id": "20261119-162643",
+   "mode": "TWR",
+   "name": "figure8 x1 at 1 m, 8 s/lap x1",
+   "result": "completed",
+   "rms": 20.69145322060029,
+   "rms_xy": 20.190069584409116,
+   "rms_z": 4.527397327053154,
+   "max": 41.6153020317131,
+   "seconds": 7.977909084002022,
+   "vbat_mean": 3.75262925,
+   "vbat_min": 3.6641,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261119-162643_flight_figure8_raptor-cf34"
+  },
+  {
+   "id": "20261119-162017",
+   "mode": "TWR",
+   "name": "figure8 x1 at 1 m, 8 s/lap x1",
+   "result": "completed",
+   "rms": 21.10835003367015,
+   "rms_xy": 20.891425249178376,
+   "rms_z": 3.0184088858096603,
+   "max": 31.943738601212342,
+   "seconds": 7.980666042014491,
+   "vbat_mean": 3.91298325,
+   "vbat_min": 3.8633,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261119-162017_flight_figure8_raptor-cf34"
+  }
+ ],
+ "cf34/helix": [
+  {
+   "id": "20261119-171007",
+   "mode": "TWR",
+   "name": "helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",
+   "result": "completed",
+   "rms": 11.945159119397696,
+   "rms_xy": 11.40831667051748,
+   "rms_z": 3.54078199454907,
+   "max": 19.582530957430997,
+   "seconds": 17.978900749993045,
+   "vbat_mean": 3.5555083333333335,
+   "vbat_min": 3.4785,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261119-171007_flight_helix_raptor-cf34"
+  },
+  {
+   "id": "20261119-171150",
+   "mode": "TWR",
+   "name": "helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",
+   "result": "completed",
+   "rms": 12.692553675827542,
+   "rms_xy": 12.226885382599201,
+   "rms_z": 3.406492720459738,
+   "max": 23.271748120619375,
+   "seconds": 17.98018808302004,
+   "vbat_mean": 3.492486333333333,
+   "vbat_min": 3.4531,
+   "dir": "/Users/sajidjavid/RL_Project/lps_flight/runs/20261119-171150_flight_helix_raptor-cf34"
+  }
+ ]
+}

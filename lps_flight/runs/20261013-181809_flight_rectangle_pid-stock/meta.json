@@ -1,0 +1,50 @@
+{
+  "source": "flight",
+  "mission": "rectangle",
+  "mission_name": "rectangle 1x1 m at 1 m, 3 s moves + 1 s holds",
+  "scored": [
+    "goto1",
+    "hold1",
+    "goto2",
+    "hold2",
+    "goto3",
+    "hold3",
+    "goto4",
+    "hold4",
+    "goto5",
+    "hold5",
+    "goto6",
+    "hold6",
+    "goto7",
+    "hold7"
+  ],
+  "controller": "pid-stock",
+  "firmware": "stock",
+  "result": "motors cut: state estimate stale (radio link?)",
+  "start": [
+    2.391,
+    3.378,
+    -0.098
+  ],
+  "date": "2026-10-13T18:18:09",
+  "score": {
+    "rms": NaN,
+    "rms_xy": NaN,
+    "rms_z": NaN,
+    "max": NaN,
+    "seconds": 0.0
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TDoA2"
+}

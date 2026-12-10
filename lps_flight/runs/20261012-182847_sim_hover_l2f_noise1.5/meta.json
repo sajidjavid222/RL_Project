@@ -1,0 +1,35 @@
+{
+  "source": "sim",
+  "mission": "hover",
+  "mission_name": "hover 1 m 20 s",
+  "scored": [
+    "hover"
+  ],
+  "controller": "l2f",
+  "firmware": "sim",
+  "result": "completed",
+  "start": [
+    2.7,
+    3.36
+  ],
+  "date": "2026-10-12T18:28:48",
+  "score": {
+    "rms": 0.1424821201071007,
+    "rms_xy": 0.13680537383266395,
+    "rms_z": 0.03981763730709472,
+    "max": 0.2633726179516435,
+    "seconds": 19.960000000001877
+  },
+  "score_true": {
+    "rms": 0.17559661190439382,
+    "rms_xy": 0.16677684807460547,
+    "rms_z": 0.05495136994290751,
+    "max": 0.27293440139748565,
+    "seconds": 19.960000000001877
+  },
+  "noise": 1.5,
+  "mass_scale": 1.0,
+  "yaw_error": 0.0,
+  "seed": 0,
+  "max_error": 1.0
+}

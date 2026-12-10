@@ -1,0 +1,111 @@
+SYS: ----------------------------
+SYS: Crazyflie 2.1 is up and running!
+SYS: Build 0:d92f2b080fbc (NA) MODIFIED
+SYS: I am 0x383036383433510800340040 and I have 1024KB of flash!
+CFGBLK: v1, verification [OK]
+DECK_DISCOVERY: Backend found: onewire
+DECK_DISCOVERY: Backend found: deckctrl
+DECK_CORE: 1 deck(s) found
+DECK_CORE: Calling INIT on driver bcLoco for deck 0
+IMU: BMI088: Using I2C interface.
+IMU: BMI088 Gyro connection [OK].
+IMU: BMI088 Accel connection [OK]
+IMU: BMP388 I2C connection [OK]
+ESTIMATOR: Using Kalman (2) estimator
+Checkpoint: l2f-paper/2023_10_25_15_52_51_d+o+a+r+h+c+f+w+e-_001_actor_000000003000000
+CONTROLLER: Using OutOfTree (6) controller
+MTR-DRV: Using brushed motor driver: PWM
+PLATFORM: Low interference mode. NRF51 TX power offset by -12db.
+SYS: About to run tests in system.c.
+SYS: NRF51 version: 2026.04 (CF21)
+EEPROM: I2C connection [OK].
+STORAGE: Storage check [OK].
+IMU: BMI088 gyro self-test [OK]
+RLtools controller test, abs diff: 0.0
+RLtools controller: Test action 0: 0.999998
+RLtools controller: Test action 1: -0.624180
+RLtools controller: Test action 2: 0.937029
+RLtools controller: Test action 3: 0.991069
+DECK_CORE: Deck 0 test [OK].
+SYS: Self test passed!
+STAB: Wait for sensor calibration...
+DWM: DWM: leaving  -> going to TDoA2 (rx=0 timeout=0 failed=0)
+DWM: DWM: mode TDoA2 init done, first timeout=4294967295 ms
+SYS: Free heap: 14576 bytes
+DWM: DWM: TDoA2 ranging NOT ok (rx=0 timeout=96 failed=0), trying next
+DWM: DWM: leaving TDoA2 -> going to TDoA3 (rx=0 timeout=96 failed=0)
+DWM: DWM: mode TDoA3 init done, first timeout=500 ms
+DWM: DWM: TDoA3 ranging NOT ok (rx=0 timeout=20 failed=0), trying next
+DWM: DWM: leaving TDoA3 -> going to TWR (rx=0 timeout=20 failed=0)
+DWM: DWM: mode TWR init done, first timeout=4294967295 ms
+DWM: Automatic mode: detected TWR (rx=788 timeout=9 failed=0)
+STAB: Starting stabilizer loop
+ESTKALMAN: State out of bounds, resetting
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+STAB: WARNING: stabilizer loop rate is off (996)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+
+---- mission start (fly_lps.py) ----
+Controller activated
+NORMAL mode 
+	 x mode: modeAbs
+	 y mode: modeAbs
+	 z mode: modeAbs
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+ESTKALMAN: WARNING: Kalman prediction rate off (96)
+ESTKALMAN: WARNING: Kalman prediction rate off (95)
+Controller deactivated
+ESTKALMAN: WARNING: Kalman prediction rate off (94)

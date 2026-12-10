@@ -1,0 +1,50 @@
+{
+  "source": "flight",
+  "mission": "rectangle",
+  "mission_name": "rectangle at 1.4 m",
+  "scored": [
+    "goto1",
+    "hold1",
+    "goto2",
+    "hold2",
+    "goto3",
+    "hold3",
+    "goto4",
+    "hold4",
+    "goto5",
+    "hold5",
+    "goto6",
+    "hold6",
+    "goto7",
+    "hold7"
+  ],
+  "controller": "pid-stock",
+  "firmware": "stock",
+  "result": "completed",
+  "start": [
+    2.699,
+    3.356,
+    -0.054
+  ],
+  "date": "2026-10-12T18:26:12",
+  "score": {
+    "rms": 0.060408294401143224,
+    "rms_xy": 0.03515791341367259,
+    "rms_z": 0.04912314278272403,
+    "max": 0.1320273839289047,
+    "seconds": 83.97968174998823
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TDoA2"
+}

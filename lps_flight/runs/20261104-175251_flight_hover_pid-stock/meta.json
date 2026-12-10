@@ -1,0 +1,45 @@
+{
+  "source": "flight",
+  "mission": "hover",
+  "mission_name": "hover 1 m 20 s",
+  "scored": [
+    "hover"
+  ],
+  "controller": "pid-stock",
+  "firmware": "stock",
+  "result": "landed early: no state estimate from the drone (blind landing)",
+  "start": [
+    2.594,
+    3.378,
+    0.145
+  ],
+  "date": "2026-11-04T17:52:51",
+  "score": {
+    "rms": 0.14258125704500305,
+    "rms_xy": 0.12779828372772709,
+    "rms_z": 0.06322193873000573,
+    "max": 0.37631579778122165,
+    "seconds": 15.520653500105254
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TWR",
+  "link_lost": null,
+  "drone_restarted": true,
+  "drone_crashed": true,
+  "deck_reset": false,
+  "firmware_counts": {},
+  "checkpoint": null,
+  "report_only": [],
+  "notices": []
+}

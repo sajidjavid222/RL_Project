@@ -1,0 +1,34 @@
+{
+  "source": "flight",
+  "mission": "figure8",
+  "mission_name": "figure8 x1 at 1 m, 8 s/lap x1",
+  "scored": [
+    "figure8"
+  ],
+  "controller": "pid-stock",
+  "firmware": "stock",
+  "result": "landed early: 0.53 m from the setpoint for 0.3 s",
+  "start": [
+    2.37,
+    3.323,
+    0.119
+  ],
+  "date": "2026-10-09T17:55:16",
+  "score": {
+    "rms": 0.38578952736105027,
+    "rms_xy": 0.37572912476463427,
+    "rms_z": 0.08752819103045822,
+    "max": 0.5581170489255918,
+    "seconds": 2.4197465409961296
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_anchor_pos.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6,
+    7
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "source": "flight",
+  "mission": "hover",
+  "mission_name": "hover 1 m 20 s",
+  "scored": [
+    "hover"
+  ],
+  "controller": "l2f",
+  "firmware": "rl-tools",
+  "result": "motors cut: Ctrl-C",
+  "start": [
+    2.435,
+    3.427,
+    -0.357
+  ],
+  "date": "2026-10-26T18:31:35",
+  "score": {
+    "rms": 0.21042610914084497,
+    "rms_xy": 0.03883651180661223,
+    "rms_z": 0.20681120075771928,
+    "max": 0.272927801385537,
+    "seconds": 6.4195144169498235
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.5,
+  "lps_mode": "TDoA2",
+  "link_lost": null
+}

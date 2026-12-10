@@ -1,0 +1,65 @@
+{
+  "source": "flight",
+  "mission": "hover",
+  "mission_name": "hover 0.5 m 5 s",
+  "scored": [
+    "hover"
+  ],
+  "controller": "raptor",
+  "firmware": "rl-tools",
+  "result": "completed",
+  "start": [
+    2.725,
+    3.349,
+    -0.022
+  ],
+  "date": "2026-10-30T19:41:00",
+  "score": {
+    "rms": 2.9078550311149236,
+    "rms_xy": 2.8899867425861165,
+    "rms_z": 0.32186567020553536,
+    "max": 4.344015508566872,
+    "seconds": 4.977533458033577
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": null,
+  "lps_mode": "TWR",
+  "link_lost": null,
+  "drone_restarted": false,
+  "drone_crashed": false,
+  "deck_reset": false,
+  "firmware_counts": {
+    "deck_reconfigs": 0,
+    "deck_bad_frames": 0,
+    "deck_irq_backoff": 0,
+    "radio_rx_dropped": 0,
+    "twr_implausible": 0,
+    "twr_median_rej": 0,
+    "twr_bad_anchor_pos": 0,
+    "syslink_rx_dropped": 0,
+    "syslink_checksum_errors": 0
+  },
+  "checkpoint": null,
+  "report_only": [
+    "LPS lost",
+    "crashed",
+    "flying away",
+    "no state estimate",
+    "off target",
+    "upside down"
+  ],
+  "notices": [
+    "flying away (4.34 m from the setpoint) at t = 8.0 s",
+    "4.34 m from the setpoint at t = 8.0 s"
+  ]
+}

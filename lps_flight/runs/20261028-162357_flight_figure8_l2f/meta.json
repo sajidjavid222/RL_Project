@@ -1,0 +1,38 @@
+{
+  "source": "flight",
+  "mission": "figure8",
+  "mission_name": "figure8 x1 at 1 m, 8 s/lap x1",
+  "scored": [
+    "figure8"
+  ],
+  "controller": "l2f",
+  "firmware": "rl-tools",
+  "result": "motors cut: upside down (tilted 153 deg)",
+  "start": [
+    2.438,
+    3.408,
+    -0.234
+  ],
+  "date": "2026-10-28T16:23:57",
+  "score": {
+    "rms": 0.826376394777511,
+    "rms_xy": 0.8041561279102665,
+    "rms_z": 0.19034407737001938,
+    "max": 1.4654531726800568,
+    "seconds": 2.8372205829946324
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.5,
+  "lps_mode": "TDoA2",
+  "link_lost": null
+}

@@ -1,0 +1,55 @@
+{
+  "source": "flight",
+  "mission": "hover",
+  "mission_name": "hover 1 m 35 s",
+  "scored": [
+    "hover"
+  ],
+  "controller": "raptor-cf34",
+  "firmware": "rl-tools",
+  "result": "motors cut: upside down (tilted 90 deg)",
+  "start": [
+    2.534,
+    3.449,
+    0.165
+  ],
+  "date": "2026-12-02T19:34:15",
+  "score": {
+    "rms": 0.08939359539777168,
+    "rms_xy": 0.07118338011598122,
+    "rms_z": 0.05407532980393403,
+    "max": 0.22407134066505774,
+    "seconds": 11.67689025006257
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TWR",
+  "link_lost": null,
+  "drone_restarted": false,
+  "drone_crashed": false,
+  "deck_reset": true,
+  "firmware_counts": {
+    "deck_reconfigs": 0,
+    "deck_bad_frames": 0,
+    "deck_irq_backoff": 1,
+    "radio_rx_dropped": 0,
+    "twr_implausible": 0,
+    "twr_median_rej": 0,
+    "twr_bad_anchor_pos": 0,
+    "syslink_rx_dropped": 0,
+    "syslink_checksum_errors": 0
+  },
+  "checkpoint": "logs/raptor-cf34-20261106",
+  "report_only": [],
+  "notices": []
+}

@@ -1,0 +1,2 @@
+
+---- mission start (fly_lps.py) ----

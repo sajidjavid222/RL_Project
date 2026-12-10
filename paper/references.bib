@@ -1,0 +1,332 @@
+% References for the IROS 2027 draft, built only from Section 9 of report/iros2027_paper_prompt.md.
+% No volume, page or DOI fields were added. Entries marked VERIFY need their details checked.
+
+% ---------------------------------------------------------------- learning method and tools
+@article{l2f,
+  author  = {Eschmann, J. and Albani, D. and Loianno, G.},
+  title   = {Learning to Fly in Seconds},
+  journal = {IEEE Robot. Autom. Lett.},
+  year    = {2024},
+  note    = {arXiv:2311.13081}
+}
+
+% VERIFY: authors and venue
+@misc{raptor,
+  author       = {Eschmann, J. and Albani, D. and Loianno, G.},
+  title        = {{RAPTOR}: A Foundation Policy for Quadrotor Control},
+  howpublished = {arXiv:2509.11481},
+  year         = {2025}
+}
+
+% VERIFY: venue
+@article{rltools,
+  author  = {Eschmann, J. and Albani, D. and Loianno, G.},
+  title   = {{RLtools}: A Fast, Portable Deep Reinforcement Learning Library for Continuous Control},
+  journal = {J. Mach. Learn. Res.},
+  year    = {2024},
+  note    = {arXiv:2306.03530}
+}
+
+@inproceedings{sac,
+  author    = {Haarnoja, T. and Zhou, A. and Abbeel, P. and Levine, S.},
+  title     = {Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor},
+  booktitle = {Proc. Int. Conf. Mach. Learn. (ICML)},
+  year      = {2018}
+}
+
+@misc{sac2,
+  author       = {Haarnoja, T. and others},
+  title        = {Soft Actor-Critic Algorithms and Applications},
+  howpublished = {arXiv:1812.05905},
+  year         = {2018}
+}
+
+@inproceedings{td3,
+  author    = {Fujimoto, S. and van Hoof, H. and Meger, D.},
+  title     = {Addressing Function Approximation Error in Actor-Critic Methods},
+  booktitle = {Proc. Int. Conf. Mach. Learn. (ICML)},
+  year      = {2018}
+}
+
+@inproceedings{pinto2018,
+  author    = {Pinto, L. and Andrychowicz, M. and Welinder, P. and Zaremba, W. and Abbeel, P.},
+  title     = {Asymmetric Actor Critic for Image-Based Robot Learning},
+  booktitle = {Proc. Robot.: Sci. Syst. (RSS)},
+  year      = {2018}
+}
+
+@inproceedings{dagger,
+  author    = {Ross, S. and Gordon, G. and Bagnell, D.},
+  title     = {A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning},
+  booktitle = {Proc. Int. Conf. Artif. Intell. Statist. (AISTATS)},
+  year      = {2011}
+}
+
+@inproceedings{gru,
+  author    = {Cho, K. and others},
+  title     = {Learning Phrase Representations using {RNN} Encoder--Decoder for Statistical Machine Translation},
+  booktitle = {Proc. Conf. Empir. Methods Nat. Lang. Process. (EMNLP)},
+  year      = {2014}
+}
+
+% ---------------------------------------------------------------- learning-based quadrotor control
+@article{hwangbo2017,
+  author  = {Hwangbo, J. and Sa, I. and Siegwart, R. and Hutter, M.},
+  title   = {Control of a Quadrotor with Reinforcement Learning},
+  journal = {IEEE Robot. Autom. Lett.},
+  year    = {2017}
+}
+
+@article{koch2019,
+  author  = {Koch, W. and Mancuso, R. and West, R. and Bestavros, A.},
+  title   = {Reinforcement Learning for {UAV} Attitude Control},
+  journal = {ACM Trans. Cyber-Phys. Syst.},
+  year    = {2019}
+}
+
+@article{lambert2019,
+  author  = {Lambert, N. O. and Drew, D. S. and Yaconelli, J. and Levine, S. and Calandra, R. and Pister, K. S. J.},
+  title   = {Low-Level Control of a Quadrotor With Deep Model-Based Reinforcement Learning},
+  journal = {IEEE Robot. Autom. Lett.},
+  year    = {2019}
+}
+
+@inproceedings{molchanov2019,
+  author    = {Molchanov, A. and Chen, T. and H{\"o}nig, W. and Preiss, J. A. and Ayanian, N. and Sukhatme, G. S.},
+  title     = {Sim-to-(Multi)-Real: Transfer of Low-Level Robust Control Policies to Multiple Quadrotors},
+  booktitle = {Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS)},
+  year      = {2019}
+}
+
+@inproceedings{kaufmann2022benchmark,
+  author    = {Kaufmann, E. and Bauersfeld, L. and Scaramuzza, D.},
+  title     = {A Benchmark Comparison of Learned Control Policies for Agile Quadrotor Flight},
+  booktitle = {Proc. IEEE Int. Conf. Robot. Autom. (ICRA)},
+  year      = {2022}
+}
+
+@article{kaufmann2023,
+  author  = {Kaufmann, E. and Bauersfeld, L. and Loquercio, A. and M{\"u}ller, M. and Koltun, V. and Scaramuzza, D.},
+  title   = {Champion-Level Drone Racing Using Deep Reinforcement Learning},
+  journal = {Nature},
+  year    = {2023}
+}
+
+@article{song2023,
+  author  = {Song, Y. and Romero, A. and M{\"u}ller, M. and Koltun, V. and Scaramuzza, D.},
+  title   = {Reaching the Limit in Autonomous Racing: Optimal Control versus Reinforcement Learning},
+  journal = {Sci. Robot.},
+  year    = {2023}
+}
+
+@inproceedings{panerati2021,
+  author    = {Panerati, J. and Zheng, H. and Zhou, S. and Xu, J. and Prorok, A. and Schoellig, A. P.},
+  title     = {Learning to Fly---a Gym Environment with {PyBullet} Physics for Reinforcement Learning of Multi-agent Quadcopter Control},
+  booktitle = {Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS)},
+  year      = {2021}
+}
+
+% ---------------------------------------------------------------- generalisation and adaptation
+@inproceedings{tobin2017,
+  author    = {Tobin, J. and Fong, R. and Ray, A. and Schneider, J. and Zaremba, W. and Abbeel, P.},
+  title     = {Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World},
+  booktitle = {Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS)},
+  year      = {2017}
+}
+
+@inproceedings{peng2018,
+  author    = {Peng, X. B. and Andrychowicz, M. and Zaremba, W. and Abbeel, P.},
+  title     = {Sim-to-Real Transfer of Robotic Control with Dynamics Randomization},
+  booktitle = {Proc. IEEE Int. Conf. Robot. Autom. (ICRA)},
+  year      = {2018}
+}
+
+@article{loquercio2020,
+  author  = {Loquercio, A. and Kaufmann, E. and Ranftl, R. and Dosovitskiy, A. and Koltun, V. and Scaramuzza, D.},
+  title   = {Deep Drone Racing: From Simulation to Reality with Domain Randomization},
+  journal = {IEEE Trans. Robot.},
+  year    = {2020}
+}
+
+@inproceedings{yu2017uposi,
+  author    = {Yu, W. and Tan, J. and Liu, C. K. and Turk, G.},
+  title     = {Preparing for the Unknown: Learning a Universal Policy with Online System Identification},
+  booktitle = {Proc. Robot.: Sci. Syst. (RSS)},
+  year      = {2017}
+}
+
+@inproceedings{kumar2021rma,
+  author    = {Kumar, A. and Fu, Z. and Pathak, D. and Malik, J.},
+  title     = {{RMA}: Rapid Motor Adaptation for Legged Robots},
+  booktitle = {Proc. Robot.: Sci. Syst. (RSS)},
+  year      = {2021}
+}
+
+@inproceedings{shi2019lander,
+  author    = {Shi, G. and Shi, X. and O'Connell, M. and Yu, R. and Azizzadenesheli, K. and Anandkumar, A. and Yue, Y. and Chung, S.-J.},
+  title     = {Neural Lander: Stable Drone Landing Control Using Learned Dynamics},
+  booktitle = {Proc. IEEE Int. Conf. Robot. Autom. (ICRA)},
+  year      = {2019}
+}
+
+@article{oconnell2022,
+  author  = {O'Connell, M. and Shi, G. and Shi, X. and Azizzadenesheli, K. and Anandkumar, A. and Yue, Y. and Chung, S.-J.},
+  title   = {Neural-Fly Enables Rapid Learning for Agile Flight in Strong Winds},
+  journal = {Sci. Robot.},
+  year    = {2022}
+}
+
+@inproceedings{zhang2023single,
+  author    = {Zhang, D. and Loquercio, A. and Wu, X. and Kumar, A. and Malik, J. and Mueller, M. W.},
+  title     = {Learning a Single Near-Hover Position Controller for Vastly Different Quadcopters},
+  booktitle = {Proc. IEEE Int. Conf. Robot. Autom. (ICRA)},
+  year      = {2023}
+}
+
+@inproceedings{huang2023datt,
+  author    = {Huang, K. and Rana, R. and Spitzer, A. and Shi, G. and Boots, B.},
+  title     = {{DATT}: Deep Adaptive Trajectory Tracking for Quadrotor Control},
+  booktitle = {Proc. Conf. Robot Learn. (CoRL)},
+  year      = {2023}
+}
+
+% ---------------------------------------------------------------- teacher-student, distillation, in-context adaptation
+@inproceedings{chen2019lbc,
+  author    = {Chen, D. and Zhou, B. and Koltun, V. and Kr{\"a}henb{\"u}hl, P.},
+  title     = {Learning by Cheating},
+  booktitle = {Proc. Conf. Robot Learn. (CoRL)},
+  year      = {2019}
+}
+
+@article{lee2020,
+  author  = {Lee, J. and Hwangbo, J. and Wellhausen, L. and Koltun, V. and Hutter, M.},
+  title   = {Learning Quadrupedal Locomotion over Challenging Terrain},
+  journal = {Sci. Robot.},
+  year    = {2020}
+}
+
+@article{openai2020,
+  author  = {{OpenAI} and Andrychowicz, M. and others},
+  title   = {Learning Dexterous In-Hand Manipulation},
+  journal = {Int. J. Robot. Res.},
+  year    = {2020}
+}
+
+@inproceedings{rusu2016,
+  author    = {Rusu, A. A. and others},
+  title     = {Policy Distillation},
+  booktitle = {Proc. Int. Conf. Learn. Represent. (ICLR)},
+  year      = {2016}
+}
+
+@inproceedings{parisotto2016,
+  author    = {Parisotto, E. and Ba, J. L. and Salakhutdinov, R.},
+  title     = {Actor-Mimic: Deep Multitask and Transfer Reinforcement Learning},
+  booktitle = {Proc. Int. Conf. Learn. Represent. (ICLR)},
+  year      = {2016}
+}
+
+@inproceedings{teh2017,
+  author    = {Teh, Y. W. and others},
+  title     = {Distral: Robust Multitask Reinforcement Learning},
+  booktitle = {Adv. Neural Inf. Process. Syst. (NeurIPS)},
+  year      = {2017}
+}
+
+@misc{duan2016rl2,
+  author       = {Duan, Y. and Schulman, J. and Chen, X. and Bartlett, P. L. and Sutskever, I. and Abbeel, P.},
+  title        = {{RL}$^2$: Fast Reinforcement Learning via Slow Reinforcement Learning},
+  howpublished = {arXiv:1611.02779},
+  year         = {2016}
+}
+
+% ---------------------------------------------------------------- nano-quadrotors, UWB, state estimation
+@inproceedings{mueller2015,
+  author    = {Mueller, M. W. and Hamer, M. and D'Andrea, R.},
+  title     = {Fusing Ultra-Wideband Range Measurements with Accelerometers and Rate Gyroscopes for Quadrocopter State Estimation},
+  booktitle = {Proc. IEEE Int. Conf. Robot. Autom. (ICRA)},
+  year      = {2015}
+}
+
+@article{mueller2017,
+  author  = {Mueller, M. W. and Hehn, M. and D'Andrea, R.},
+  title   = {Covariance Correction Step for {K}alman Filtering with an Attitude},
+  journal = {J. Guid. Control Dyn.},
+  year    = {2017}
+}
+
+@inproceedings{ledergerber2015,
+  author    = {Ledergerber, A. and Hamer, M. and D'Andrea, R.},
+  title     = {A Robot Self-Localization System Using One-Way Ultra-Wideband Communication},
+  booktitle = {Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS)},
+  year      = {2015}
+}
+
+% VERIFY
+@article{zhao2021bias,
+  author  = {Zhao, W. and Panerati, J. and Schoellig, A. P.},
+  title   = {Learning-Based Bias Correction for Time Difference of Arrival Ultra-Wideband Localization of Resource-Constrained Mobile Robots},
+  journal = {IEEE Robot. Autom. Lett.},
+  year    = {2021}
+}
+
+% VERIFY: URL
+@misc{bitcrazelps,
+  author       = {{Bitcraze AB}},
+  title        = {Loco Positioning System},
+  howpublished = {Online documentation, \url{https://www.bitcraze.io/documentation/system/positioning/loco-positioning-system/}}
+}
+
+@inproceedings{giernacki2017,
+  author    = {Giernacki, W. and Skwierczy{\'n}ski, M. and Witwicki, W. and Wro{\'n}ski, P. and Kozierski, P.},
+  title     = {{Crazyflie 2.0} Quadrotor as a Platform for Research and Education in Robotics and Control Engineering},
+  booktitle = {Proc. Int. Conf. Methods Models Autom. Robot. (MMAR)},
+  year      = {2017}
+}
+
+@inproceedings{preiss2017,
+  author    = {Preiss, J. A. and H{\"o}nig, W. and Sukhatme, G. S. and Ayanian, N.},
+  title     = {Crazyswarm: A Large Nano-Quadcopter Swarm},
+  booktitle = {Proc. IEEE Int. Conf. Robot. Autom. (ICRA)},
+  year      = {2017}
+}
+
+@mastersthesis{forster2015,
+  author = {F{\"o}rster, J.},
+  title  = {System Identification of the {Crazyflie 2.0} Nano Quadrocopter},
+  school = {ETH Zurich},
+  type   = {Bachelor's thesis},
+  year   = {2015}
+}
+
+@article{palossi2019,
+  author  = {Palossi, D. and Loquercio, A. and Conti, F. and Flamand, E. and Scaramuzza, D. and Benini, L.},
+  title   = {A 64-{mW} {DNN}-Based Visual Navigation Engine for Autonomous Nano-Drones},
+  journal = {IEEE Internet Things J.},
+  year    = {2019}
+}
+
+% ---------------------------------------------------------------- classical control and aerodynamics
+@inproceedings{mellinger2011,
+  author    = {Mellinger, D. and Kumar, V.},
+  title     = {Minimum Snap Trajectory Generation and Control for Quadrotors},
+  booktitle = {Proc. IEEE Int. Conf. Robot. Autom. (ICRA)},
+  year      = {2011}
+}
+
+@article{faessler2018,
+  author  = {Faessler, M. and Franchi, A. and Scaramuzza, D.},
+  title   = {Differential Flatness of Quadrotor Dynamics Subject to Rotor Drag for Accurate Tracking of High-Speed Trajectories},
+  journal = {IEEE Robot. Autom. Lett.},
+  year    = {2018}
+}
+
+% VERIFY: year
+@techreport{cheeseman1955,
+  author      = {Cheeseman, I. C. and Bennett, W. E.},
+  title       = {The Effect of the Ground on a Helicopter Rotor in Forward Flight},
+  institution = {Aeronautical Research Council},
+  type        = {Reports and Memoranda},
+  number      = {3021},
+  year        = {1955}
+}

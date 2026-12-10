@@ -1,0 +1,38 @@
+{
+  "source": "flight",
+  "mission": "helix",
+  "mission_name": "helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",
+  "scored": [
+    "helix"
+  ],
+  "controller": "l2f",
+  "firmware": "rl-tools",
+  "result": "landed early: no state estimate from the drone (blind landing)",
+  "start": [
+    2.442,
+    3.411,
+    -0.428
+  ],
+  "date": "2026-10-26T18:59:25",
+  "score": {
+    "rms": NaN,
+    "rms_xy": NaN,
+    "rms_z": NaN,
+    "max": NaN,
+    "seconds": 0.0
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.5,
+  "lps_mode": "TDoA2",
+  "link_lost": null
+}

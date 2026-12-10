@@ -1,0 +1,55 @@
+{
+  "source": "flight",
+  "mission": "hover",
+  "mission_name": "hover 1 m 20 s",
+  "scored": [
+    "hover"
+  ],
+  "controller": "raptor",
+  "firmware": "rl-tools",
+  "result": "completed",
+  "start": [
+    2.565,
+    3.35,
+    0.166
+  ],
+  "date": "2026-11-04T17:49:51",
+  "score": {
+    "rms": 0.16368128968475507,
+    "rms_xy": 0.1244139186499485,
+    "rms_z": 0.10636137193092568,
+    "max": 0.28687926876297143,
+    "seconds": 19.97976566699799
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TWR",
+  "link_lost": null,
+  "drone_restarted": false,
+  "drone_crashed": false,
+  "deck_reset": false,
+  "firmware_counts": {
+    "deck_reconfigs": 0,
+    "deck_bad_frames": 3,
+    "deck_irq_backoff": 5,
+    "radio_rx_dropped": 0,
+    "twr_implausible": 7,
+    "twr_median_rej": 0,
+    "twr_bad_anchor_pos": 0,
+    "syslink_rx_dropped": 0,
+    "syslink_checksum_errors": 0
+  },
+  "checkpoint": null,
+  "report_only": [],
+  "notices": []
+}

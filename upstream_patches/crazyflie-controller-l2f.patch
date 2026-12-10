@@ -1,0 +1,70 @@
+diff --git a/rl_tools_controller.c b/rl_tools_controller.c
+index b637dd8..c33310f 100644
+--- a/rl_tools_controller.c
++++ b/rl_tools_controller.c
+@@ -36,6 +36,8 @@
+ #define MAX_RPM 21702.1
+ #define WAYPOINT_NAVIGATION_NUMBER_OF_POINTS (5)
+ #define WARMUP_TIME (1000 * 500)
++// Keep-alives returning within this time of the controller running mean a radio blackout, not a new start
++#define MIDAIR_RESUME_USEC (1000 * 1000)
+ #define DWT_CYCCNT  (*((volatile uint32_t*)0xE0001004))
+ #define STATUS_MESSAGE_SIZE 256
+ 
+@@ -63,6 +65,7 @@ static uint64_t timestamp_last_control_packet_received = 0;
+ static uint64_t timestamp_last_control_packet_received_hover = 0;
+ static uint64_t timestamp_controller_activation;
+ static uint64_t timestamp_pre_set_motors;
++static uint64_t timestamp_last_set_motors = 0;
+ 
+ // Logging variables
+ static float control_invocation_interval = 0;
+@@ -240,6 +243,7 @@ void controllerOutOfTreeInit(void){
+   timestamp_last_reset = usecTimestamp();
+   prev_set_motors = false;
+   prev_pre_set_motors = false;
++  timestamp_last_set_motors = 0;
+   use_pre_set_warmup = 1;
+   timestamp_last_control_packet_received = 0;
+   timestamp_last_control_packet_received_hover = 0;
+@@ -419,8 +423,16 @@ void controllerOutOfTree(control_t *control, setpoint_t *setpoint, const sensorD
+ 
+   if(!prev_pre_set_motors && pre_set_motors){
+     timestamp_pre_set_motors = now;
++    // Back within a second of the controller running: a radio blackout cut the motors in the air. Skip the 0.5 s
++    // warm-up at 25 % thrust, during which the drone fell from its hover height before the policy took over again.
++    if(timestamp_last_set_motors != 0 && now - timestamp_last_set_motors < MIDAIR_RESUME_USEC){
++      timestamp_pre_set_motors = now - WARMUP_TIME - 1;
++    }
+   }
+   set_motors = pre_set_motors && (((now - timestamp_pre_set_motors) > WARMUP_TIME) || use_pre_set_warmup == 0);
++  if(set_motors){
++    timestamp_last_set_motors = now;
++  }
+ 
+   log_set_motors = set_motors ? 1 : 0;
+   // set_rl_tools_overwrite_stabilizer(set_motors);
+diff --git a/rl_tools_inference_executor.cpp b/rl_tools_inference_executor.cpp
+index 9ad5591..da4d266 100644
+--- a/rl_tools_inference_executor.cpp
++++ b/rl_tools_inference_executor.cpp
+@@ -32,12 +32,15 @@ struct RL_TOOLS_INFERENCE_APPLICATIONS_L2F_CONFIG{
+     static auto& policy() {
+         return rlt::checkpoint::actor::module;
+     }
+-    static constexpr TI ACTION_HISTORY_LENGTH = 1;
+-    static constexpr TI CONTROL_INTERVAL_INTERMEDIATE_NS = 1 * 1000 * 1000; // Inference is at 500hz
++    static constexpr TI ACTION_HISTORY_LENGTH = 32;
++    // L2F: evaluate the policy only at its native 100 Hz (as trained, and as sim_lps.py flies it). The RAPTOR
++    // settings (every 1 ms controller call, FORCE_SYNC_INTERMEDIATE) cost ~0.75 ms per call with this 13.8k-
++    // parameter network: the stabilizer task then starves the rest of the firmware and the watchdog resets it.
++    static constexpr TI CONTROL_INTERVAL_INTERMEDIATE_NS = 10 * 1000 * 1000;
+     static constexpr TI CONTROL_INTERVAL_NATIVE_NS = 10 * 1000 * 1000; // Training is 100hz
+     static constexpr TI TIMING_STATS_NUM_STEPS = 100;
+-    static constexpr bool FORCE_SYNC_INTERMEDIATE = true;
+-    static constexpr TI FORCE_SYNC_NATIVE = 10;
++    static constexpr bool FORCE_SYNC_INTERMEDIATE = false;
++    static constexpr TI FORCE_SYNC_NATIVE = 1; // every policy step is a native step
+     static constexpr bool FORCE_SYNC_NATIVE_RUNTIME = false;
+     static constexpr bool DYNAMIC_ALLOCATION = false;
+     struct WARNING_LEVELS: rlt::inference::executor::WarningLevelsDefault<TYPE_POLICY>{

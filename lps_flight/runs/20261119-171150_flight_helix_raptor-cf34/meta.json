@@ -1,0 +1,55 @@
+{
+  "source": "flight",
+  "mission": "helix",
+  "mission_name": "helix r0.5 m 0.5->1.3 m, 2 turns of 8 s",
+  "scored": [
+    "helix"
+  ],
+  "controller": "raptor-cf34",
+  "firmware": "rl-tools",
+  "result": "completed",
+  "start": [
+    2.24,
+    3.217,
+    0.094
+  ],
+  "date": "2026-11-19T17:11:50",
+  "score": {
+    "rms": 0.12692553675827542,
+    "rms_xy": 0.12226885382599202,
+    "rms_z": 0.03406492720459738,
+    "max": 0.23271748120619376,
+    "seconds": 17.98018808302004
+  },
+  "anchors_file": "/Users/sajidjavid/RL_Project/new_lps_anchors.yaml",
+  "anchors_ranging": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "max_error": 1.0,
+  "lps_mode": "TWR",
+  "link_lost": null,
+  "drone_restarted": false,
+  "drone_crashed": false,
+  "deck_reset": true,
+  "firmware_counts": {
+    "deck_reconfigs": 8,
+    "deck_bad_frames": 0,
+    "deck_irq_backoff": 76,
+    "radio_rx_dropped": 0,
+    "twr_implausible": 21,
+    "twr_median_rej": 0,
+    "twr_bad_anchor_pos": 2,
+    "syslink_rx_dropped": 0,
+    "syslink_checksum_errors": 0
+  },
+  "checkpoint": null,
+  "report_only": [],
+  "notices": []
+}
