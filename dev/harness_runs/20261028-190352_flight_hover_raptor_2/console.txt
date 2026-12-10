@@ -1,3 +1,0 @@
-
----- mission start (fly_lps.py) ----
-DWM: Watchdog: DW1000 lost its configuration (CHAN_CTRL mismatch)

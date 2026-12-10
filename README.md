@@ -8,23 +8,21 @@ This project flies learned low-level controllers on a 34 g Crazyflie 2.1 that is
 - **RAPTOR-CF34.** The RAPTOR foundation policy (called *previous RAPTOR* here) is re-distilled from 96 teachers
   centred on the measured drone. It keeps the 2,084-parameter GRU student and changes only the training data and
   the student's observation model.
-- **Results.** Flight logs, a technical report and an IROS 2027 paper draft.
+- **Results.** Flight logs and a technical report.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `lps_flight/` | Flight harness. `fly_lps.py` flies a mission on the real drone, and `sim_lps.py` rehearses the same mission in the L2F simulator. `compare_flights.py` compares runs. `lps_common.py` holds the shared mission and safety loop. `build_firmware.sh` builds the learned-controller firmware on macOS. `runs/` has flight and simulation logs; `runs_excluded/` has runs left out of the analysis. |
-| `dev/` | Scripts that build the flight-procedure and sim-to-real guide PDFs, plus `harness_runs/`. |
+| `dev/` | Scripts that build the flight-procedure and sim-to-real guide PDFs and redraw the trajectory plots. `test_fly_sil.py` runs `fly_lps.py` against a simulated Crazyflie. |
 | `raptor_retrain/` | RAPTOR-CF34 training. `apply_patches.py` changes a local RLtools copy. `make_teachers.py` and `select_teachers.py` build the teacher population. `stage1.sh` trains the teachers and `stage2.sh` distils the student; `eval_policy.py` evaluates it. |
 | `raptor_retrain/run/teachers/` | The 96 teacher drone configurations. |
 | `raptor_retrain/run/logs/` | Teacher and student training logs. |
 | `raptor_retrain/run/logs/raptor-cf34-20261106/` | The RAPTOR-CF34 checkpoint. `checkpoint.h` is the header flashed to the drone. |
 | `report/` | Technical report (`raptor_cf34_report.tex`/`.pdf`) and the scripts that build its figures and tables (`outcomes.py`, `make_figures.py`, `make_tables.py`). |
-| `paper/` | IROS 2027 paper draft (`main.tex`, `references.bib`). It is work in progress; see `SUBMISSION_TODO.md`. |
 | `upstream_patches/` | Our changes to the upstream repositories (see below). |
-| `ashu_l2f/` | A TD3 actor header from a team member's L2F experiments. It is marked not for flight. |
-| top level | LPS anchor positions (`*.yaml`), the flight-procedure and sim-to-real guide PDFs, archived runs (`BlockA_completed_BlockC_all_runs.zip`) and small L2F examples. |
+| top level | LPS anchor positions (`*.yaml`) and the flight-procedure and sim-to-real guide PDFs. |
 
 ## Upstream code (not included)
 
@@ -68,7 +66,7 @@ cd .. && lps_flight/build_firmware.sh crazyflie-controller-raptor-cf
 
 - **Flight scripts:** cflib, a Crazyradio, and a Crazyflie 2.1 with the Loco Positioning deck and anchors.
 - **Simulation harness:** the `l2f` Python package.
-- **Report and paper:** they build with `tectonic`.
+- **Report:** builds with `tectonic`.
 
 ## Safety
 

@@ -38,3 +38,14 @@ __pycache__/
 *.fls
 *.fdb_latexmk
 tectonic_run.txt
+
+# Kept locally, not published
+/ashu_l2f/
+/paper/
+/report/iros2027_paper_prompt.md
+/BlockA_completed_BlockC_all_runs.zip
+/ui_demo.py
+/l2f_basics.py
+/dev/harness_runs/
+/dev/*_before_*.py
+/dev/patch_*.py
