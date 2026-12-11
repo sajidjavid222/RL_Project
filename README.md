@@ -23,7 +23,7 @@ The orange line is the drone's own onboard LPS position estimate; the error is m
 <p>
 <a href="#results"><b>Results</b></a> ·
 <a href="#how-it-works"><b>How it works</b></a> ·
-<a href="#quick-start"><b>Quick start</b></a> ·
+<a href="#setup-and-commands"><b>Setup and commands</b></a> ·
 <a href="#repository-layout"><b>Repository</b></a> ·
 <a href="report/raptor_cf34_report.pdf"><b>Report</b></a>
 </p>
@@ -142,37 +142,335 @@ Every mission is flown relative to the take-off point; the scored part is the st
 | Helix | `--mission helix` | 18 s | Two counter-clockwise 8 s turns of radius 0.5 m, climbing from 0.5 m to 1.3 m; up to 0.40 m/s. |
 | Figure-eight | `--mission figure8` | 8 s | One 8 s lap at 1.0 m, ±1 m in x and ±0.54 m in y; up to 1.35 m/s. The hardest of the four. |
 
-## Quick start
+## Setup and commands
 
-**Rehearse a mission in simulation** (needs the `l2f` Python package; `sim_lps.py` flies previous RAPTOR or L2F):
+Everything was developed and flown on macOS (Apple Silicon M2, 8 GB) with zsh. The code blocks hold only commands, so
+they can be pasted into a terminal as they are. You can stop after any step.
+
+| Step | What it does | Needs |
+|---|---|---|
+| [1. Install](#1-install) | Tools and the two Python environments | Homebrew, Python 3.12 |
+| [2. Simulate](#2-simulate) | Fly the four missions in the L2F simulator | step 1 |
+| [3. Train RAPTOR-CF34](#3-train-raptor-cf34) | Teachers, distillation and the simulator check | step 1, about 7 h |
+| [4. Build the firmware](#4-build-the-firmware) | One firmware image per controller | step 1 |
+| [5. Fly the real drone](#5-fly-the-real-drone) | Flash, check and fly the four missions | steps 1 and 4, the hardware |
+| [6. Analyse and rebuild the report](#6-analyse-and-rebuild-the-report) | Compare flights, rebuild the report and figures | step 1 |
+
+**Hardware:** a Crazyflie 2.1 with the Loco Positioning deck, eight Loco Positioning anchors and a Crazyradio.
+
+### 1. Install
+
+Clone the repository to `~/RL_Project`; the training scripts and `eval_policy.py` expect it there.
 
 ```sh
-cd lps_flight
-python3 sim_lps.py --policy raptor --mission figure8
+git clone https://github.com/sajidjavid222/RL_Project ~/RL_Project
+```
+
+Command-line tools from Homebrew: CMake and HDF5 for training, libusb for the Crazyradio, tectonic for the report and
+the Arm GNU toolchain for the firmware.
+
+```sh
+brew install cmake hdf5 libusb tectonic
+brew install --cask gcc-arm-embedded
+```
+
+The firmware was built with Arm GNU Toolchain 14.3.Rel1; Homebrew now installs a newer release. If that fails to build
+the firmware, install 14.3.Rel1 from Arm's download page.
+
+The simulator, training checks, analysis and report run in the system `python3`. On a universal (Intel and Apple
+Silicon) Python build, `l2f` compiles only with `ARCHFLAGS="-arch arm64"`.
+
+```sh
+ARCHFLAGS="-arch arm64" python3 -m pip install l2f==2.0.18
+python3 -m pip install foundation-policy==1.0.2 ui-server numpy matplotlib h5py pyyaml reportlab
+```
+
+The flight scripts need cflib, which lives in a separate virtual environment with cfclient and cfloader. cfclient
+`7bbe1fa3` pins cflib `3a35d220`, the version the flights used.
+
+```sh
+python3 -m venv ~/crazyflie/cfclient_venv
+git clone https://github.com/bitcraze/crazyflie-clients-python ~/crazyflie/crazyflie-clients-python
+git -C ~/crazyflie/crazyflie-clients-python checkout 7bbe1fa3
+~/crazyflie/cfclient_venv/bin/pip install -e ~/crazyflie/crazyflie-clients-python
+~/crazyflie/cfclient_venv/bin/pip install matplotlib
+```
+
+Check all three:
+
+```sh
+python3 -c "import l2f, foundation_policy, h5py; print('simulator ok')"
+~/crazyflie/cfclient_venv/bin/python3 -c "import cflib; print('cflib ok')"
+arm-none-eabi-gcc --version
+```
+
+| Environment | Used for | Versions used |
+|---|---|---|
+| `python3` | `sim_lps.py`, `eval_policy.py`, `compare_flights.py`, training and report scripts | Python 3.12.0, l2f 2.0.18, foundation-policy 1.0.2, ui-server 0.0.15, numpy 1.26.4, matplotlib 3.8.3, h5py 3.16.0 |
+| `~/crazyflie/cfclient_venv/bin/python3` | `fly_lps.py`, `drone_console.py`, cfclient, cfloader | Python 3.12.0, cfclient 2025.2 (`7bbe1fa3`), cflib `3a35d220`, numpy 2.3.2, matplotlib 3.10.7 |
+| Tools | firmware, training, report | Arm GNU Toolchain 14.3.Rel1, CMake 3.30.3, HDF5 and tectonic from Homebrew |
+
+A script started in the wrong environment stops with a message naming the right one.
+
+### 2. Simulate
+
+`sim_lps.py` runs the same missions, safety checks and flight loop as the real flight script, with L2F physics, a
+Python copy of the firmware's controller logic and LPS-like estimation errors. It flies previous RAPTOR (the default)
+or the Learning-to-Fly policy. Each run writes `lps_flight/runs/<time>_sim_<mission>/` with `flight.csv`, `flight.png`
+and `meta.json`.
+
+The four missions with previous RAPTOR, then a comparison of the simulated runs:
+
+```sh
+cd ~/RL_Project/lps_flight
+python3 sim_lps.py --mission hover --height 1 --hover-time 20
+python3 sim_lps.py --mission rectangle
+python3 sim_lps.py --mission helix
+python3 sim_lps.py --mission figure8
 python3 compare_flights.py --sim
 ```
 
-**Evaluate RAPTOR-CF34 in simulation:**
+Variations: the Learning-to-Fly policy; a worse LPS and a heavier drone; a drone that does not face +x; and a
+robustness table over LPS noise, mass and heading error.
 
 ```sh
-cd raptor_retrain
-python3 eval_policy.py "$PWD/run/logs/raptor-cf34-20261106/checkpoint.h5" --quick
+python3 sim_lps.py --policy l2f --actor ../upstream_patches/crazyflie-controller-l2f_actor.h --mission figure8
+python3 sim_lps.py --mission figure8 --noise 2 --mass-scale 1.2
+python3 sim_lps.py --mission figure8 --yaw-error 60
+python3 sim_lps.py --mission figure8 --sweep
 ```
 
-**Fly the real drone** (needs cflib, a Crazyradio and the RAPTOR-CF34 firmware; always do the dry run first):
+To watch a flight in 3D, start `ui-server` in a second terminal, open http://localhost:13337 and run:
 
 ```sh
-cd lps_flight
-python3 fly_lps.py --lps-mode twr --max-error 1.0 --policy raptor-cf34 --dry-run
-python3 fly_lps.py --lps-mode twr --max-error 1.0 --policy raptor-cf34 --mission figure8
+python3 sim_lps.py --mission figure8 --ui
+```
+
+`sim_lps.py` cannot fly RAPTOR-CF34. `eval_policy.py` flies it against previous RAPTOR on a model of this drone
+(34.23 g, measured motor imbalance). `--quick` uses a thrust-to-weight ratio of 1.5 only; the full run covers 1.35–2.0,
+two LPS noise levels and heading errors of 0 and ±8°, with three seeds each.
+
+```sh
+cd ~/RL_Project/raptor_retrain
+python3 eval_policy.py ~/RL_Project/raptor_retrain/run/logs/raptor-cf34-20261106/checkpoint.h5 --quick
+python3 eval_policy.py ~/RL_Project/raptor_retrain/run/logs/raptor-cf34-20261106/checkpoint.h5
+```
+
+The thrust-to-weight figure in the results came from a separate six-seed sweep whose script was not kept; its numbers
+are in `report/make_figures.py`.
+
+### 3. Train RAPTOR-CF34
+
+Training follows RAPTOR's two stages on a patched copy of RLtools. Stage 1 trains 96 soft actor-critic teachers, each
+one fixed drone and reference path near the measured Crazyflie. Stage 2 distils them into the 2,084-parameter student
+and then runs `eval_policy.py`. On the 8 GB M2 this took about 5 h for the teachers and 1.5 h for the distillation.
+
+Get RLtools at the commit the firmware uses and apply our changes. `apply_patches.py` skips changes that are already
+in place, so it is safe to run again.
+
+```sh
+cd ~/RL_Project/raptor_retrain
+git clone https://github.com/rl-tools/rl-tools rl_tools
+git -C rl_tools checkout 6bb2fda9
+python3 apply_patches.py
+```
+
+Build the teacher trainer and RAPTOR's parameter sampler. Run the sampler once: `make_teachers.py` uses two of its
+files (`dynamics_parameters/0.json` and `registry/crazyflie.json`) as templates.
+
+```sh
+cmake -S rl_tools -B rl_tools/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/opt/homebrew \
+  -DRL_TOOLS_DISABLE_TESTS=ON -DRL_TOOLS_DISABLE_GIT_DIFF=ON -DRL_TOOLS_WARNINGS_AS_ERRORS=OFF \
+  -DRL_TOOLS_RL_ENVIRONMENTS_DISABLE_MUJOCO=ON -DRL_TOOLS_DISABLE_TENSORBOARD=ON
+cmake --build rl_tools/build --target foundation_policy_pre_training foundation_policy_pre_training_sample_dynamics_parameters -j4
+(cd rl_tools && mkdir -p src/raptor/dynamics_parameters src/raptor/registry && build/src/raptor/foundation_policy_pre_training_sample_dynamics_parameters > /dev/null)
+mkdir -p run/bin && cp rl_tools/build/src/raptor/foundation_policy_pre_training run/bin/
+```
+
+The teachers are already in `run/teachers/`. `make_teachers.py` (seed 34) regenerates exactly the same files from the
+sampler's templates, so this step is optional:
+
+```sh
+python3 make_teachers.py run 96
+```
+
+Before training, open `stage2.sh` and change `name=raptor-cf34-20261106` to a new name; otherwise the checkpoint that
+was flown is overwritten. Then start stage 1. It trains four teachers at a time, skips teachers that have finished (so
+it can be restarted) and starts `stage2.sh` when all are done. Stage 2 keeps the teachers with a return of at least
+300, builds the distillation for that number, trains the student and writes the simulator comparison to
+`run/logs/eval.txt`.
+
+```sh
+caffeinate -is ./stage1.sh
+```
+
+From another terminal, `status.sh` shows how far it has got. Do not fly from the same Mac while training runs: the CPU
+load can delay the keep-alive packets past 200 ms, which stops the motors. `pause.sh` freezes training and `resume.sh`
+continues it.
+
+```sh
+cd ~/RL_Project/raptor_retrain
+./status.sh
+./pause.sh
+./resume.sh
+```
+
+The student ends up in `run/logs/<name>/`: `checkpoint.h5` for `eval_policy.py`, and `checkpoint.h` for the firmware
+(step 4).
+
+### 4. Build the firmware
+
+Each learned policy is compiled into its own copy of rl-tools' `crazyflie-controller`, so changing the policy means
+flashing another image. The PID baseline runs on Bitcraze's stock firmware. `build_firmware.sh` works around a macOS
+build problem (the kconfig merge needs GNU tools), checks that the learned controller and the expected checkpoint are in
+the binary, and prints the flash command.
+
+The three learned-policy images used in the results:
+
+```sh
+cd ~/RL_Project
+for copy in crazyflie-controller crazyflie-controller-raptor-cf crazyflie-controller-l2f; do
+  git clone https://github.com/rl-tools/crazyflie-controller $copy
+  git -C $copy checkout 91939de9
+  git -C $copy submodule update --init --recursive external/firmware external/rl_tools external/blob
+  git -C $copy apply ../upstream_patches/$copy.patch
+  git -C $copy/external/firmware apply ../../../upstream_patches/crazyflie-firmware_locodeck.patch
+done
+cp raptor_retrain/run/logs/raptor-cf34-20261106/checkpoint.h crazyflie-controller-raptor-cf/external/blob/actor.h
+cp upstream_patches/crazyflie-controller-l2f_actor.h crazyflie-controller-l2f/external/blob/actor.h
+for copy in crazyflie-controller crazyflie-controller-raptor-cf crazyflie-controller-l2f; do lps_flight/build_firmware.sh $copy; done
+```
+
+The previous RAPTOR image keeps the policy that comes with the blob submodule. The L2F header is the Learning-to-Fly
+paper's policy converted to the current checkpoint format; this rebuilds it and compares it with the committed one:
+
+```sh
+cd ~/RL_Project/lps_flight
+python3 convert_l2f_actor.py l2f_paper_actor_2023.h /tmp/l2f_actor.h
+cmp /tmp/l2f_actor.h ../upstream_patches/crazyflie-controller-l2f_actor.h && echo identical
+```
+
+The stock firmware for the PID flights:
+
+```sh
+cd ~/RL_Project
+git clone https://github.com/bitcraze/crazyflie-firmware crazyflie/crazyflie-firmware
+cd crazyflie/crazyflie-firmware
+git checkout d89b0c7a
+git submodule update --init --recursive
+git apply ../../upstream_patches/bitcraze-crazyflie-firmware_macos-build.patch
+make cf2_defconfig
+make -j8
+```
+
+To fly a checkpoint you trained in step 3, copy its header into the RAPTOR-CF34 copy and build again. Also add its
+name to `CHECKPOINTS` in `lps_flight/fly_lps.py`, so the pre-flight check can identify the image.
+
+```sh
+cd ~/RL_Project
+NAME=raptor-cf34-20261106
+cp raptor_retrain/run/logs/$NAME/checkpoint.h crazyflie-controller-raptor-cf/external/blob/actor.h
+lps_flight/build_firmware.sh crazyflie-controller-raptor-cf
+```
+
+<details>
+<summary><b>The TD3 image (built, not part of the results)</b></summary>
+<br>
+
+A TD3 actor trained with the Learning-to-Fly setup. Its trainer marked it not for flight because its motor commands
+chatter. Its copy does not get the Loco deck patch.
+
+```sh
+cd ~/RL_Project
+git clone https://github.com/rl-tools/crazyflie-controller crazyflie-controller-l2f-td3
+git -C crazyflie-controller-l2f-td3 checkout 91939de9
+git -C crazyflie-controller-l2f-td3 submodule update --init --recursive external/firmware external/rl_tools external/blob
+git -C crazyflie-controller-l2f-td3 apply ../upstream_patches/crazyflie-controller-l2f-td3.patch
+cp upstream_patches/crazyflie-controller-l2f-td3_actor.h crazyflie-controller-l2f-td3/external/blob/actor.h
+lps_flight/build_firmware.sh crazyflie-controller-l2f-td3
+```
+
+</details>
+
+### 5. Fly the real drone
+
+Before every session:
+
+- **Anchors:** switch on all eight. Their positions must be set and they must run in TWR mode; both are set in
+  cfclient's Loco Positioning tab (`~/crazyflie/cfclient_venv/bin/cfclient`). The positions are exported to
+  `new_lps_anchors.yaml`, which the flight script reads for the geofence. After changing the mode, close cfclient and
+  restart the drone.
+- **Radio:** close cfclient, which holds the radio, and plug in the Crazyradio.
+- **Battery:** charge it fully. The script refuses to take off below 4.0 V at rest.
+- **Take-off:** put the drone down inside the anchor area with its nose along LPS +x, and keep people out of the area
+  during runs.
+
+Set up each new terminal window:
+
+```sh
+cd ~/RL_Project/lps_flight
+PY=~/crazyflie/cfclient_venv/bin/python3
+CFL=~/crazyflie/cfclient_venv/bin/cfloader
+URI=radio://0/80/2M/E7E7E7E7E7
+```
+
+Flash the image, then do the dry run straight away. The dry run identifies the image, which the drone names only to
+the first program that connects after it starts. It also checks the LPS mode, battery and position, and the motors
+never spin. Then fly the four missions; each flight waits for you to type `fly`. These are the RAPTOR-CF34 commands,
+with the settings used for the results (`--lps-mode twr --max-error 1.0`):
+
+```sh
+$CFL flash ~/RL_Project/crazyflie-controller-raptor-cf/build/cf2.bin stm32-fw -w $URI
+$PY fly_lps.py --lps-mode twr --max-error 1.0 --policy raptor-cf34 --dry-run --watch 60
+$PY fly_lps.py --lps-mode twr --max-error 1.0 --policy raptor-cf34 --mission hover --height 1 --hover-time 20
+$PY fly_lps.py --lps-mode twr --max-error 1.0 --policy raptor-cf34 --mission rectangle
+$PY fly_lps.py --lps-mode twr --max-error 1.0 --policy raptor-cf34 --mission helix
+$PY fly_lps.py --lps-mode twr --max-error 1.0 --policy raptor-cf34 --mission figure8
+```
+
+For another controller, change the image and the flag:
+
+| Controller | Image to flash | Flag |
+|---|---|---|
+| Stock PID | `~/RL_Project/crazyflie/crazyflie-firmware/build/cf2.bin` | `--controller pid` |
+| Previous RAPTOR | `~/RL_Project/crazyflie-controller/build/cf2.bin` | `--policy raptor` |
+| RAPTOR-CF34 | `~/RL_Project/crazyflie-controller-raptor-cf/build/cf2.bin` | `--policy raptor-cf34` |
+| Learning-to-Fly | `~/RL_Project/crazyflie-controller-l2f/build/cf2.bin` | `--policy l2f` |
+
+Without `--mission`, the script flies a short shakedown hover (0.5 m for 5 s). Every flight writes
+`lps_flight/runs/<time>_flight_<mission>_<label>/` with `flight.csv`, `flight.png` and `meta.json`. The stock firmware
+also offers `--controller mellinger`, `indi` and `brescianini`.
+
+If cfloader cannot reach the drone, switch it off, hold the power button for about 3 s until the blue LEDs blink, and
+run the same flash command without `-w $URI`. If `fly_lps.py` hangs at "connecting", stop it, close cfclient, restart
+the drone and read its console:
+
+```sh
+$PY drone_console.py
+```
+
+### 6. Analyse and rebuild the report
+
+Compare the real flights since the switch to TWR, or any runs you name (folder paths under `runs/`). Each comparison
+is saved in `runs/compare_<time>/`.
+
+```sh
+cd ~/RL_Project/lps_flight
 python3 compare_flights.py --since 20261030
+python3 compare_flights.py runs/20261119-171333_flight_rectangle_raptor-cf34 runs/20261119-162643_flight_figure8_raptor-cf34
 ```
 
-**Rebuild the report and the figures on this page from the logs:**
+Rebuild the report and the figures on this page. `outcomes.py` sorts every real flight by how it ended.
+`make_figures.py` draws the report figures from the runs listed in `selected_runs.json` (the best two completed runs per
+mission and controller) and writes `derived.json`. `make_tables.py` writes the LaTeX tables, and
+`make_readme_figures.py` redraws the figures on this page. The groups compared are set by `CFG` at the top of
+`outcomes.py`; the PID group is still the TDoA2 flights.
 
 ```sh
-cd report
-python3 outcomes.py && python3 make_figures.py && python3 make_tables.py
+cd ~/RL_Project/report
+python3 outcomes.py
+python3 make_figures.py
+python3 make_tables.py
 tectonic raptor_cf34_report.tex
 python3 make_readme_figures.py
 ```
@@ -207,11 +505,11 @@ The firmware and libraries come from other repositories. They are not copied her
 | ↳ submodule [rl-tools/crazyflie-controller-blob](https://github.com/rl-tools/crazyflie-controller-blob) | `f546fa32` | Policy weights (`actor.h`) | Replaced per copy (see below) |
 | ↳ submodule [rl-tools/rl-tools](https://github.com/rl-tools/rl-tools) | `6bb2fda9` | Inference executor | none |
 | [bitcraze/crazyflie-firmware](https://github.com/bitcraze/crazyflie-firmware) | `d89b0c7a` | Stock firmware for the PID flights | `bitcraze-crazyflie-firmware_macos-build.patch`: a macOS build fix |
-| [bitcraze/crazyflie-lib-python](https://github.com/bitcraze/crazyflie-lib-python) (cflib) | `cabf8c32` | Radio link for the flight scripts | none |
+| [bitcraze/crazyflie-lib-python](https://github.com/bitcraze/crazyflie-lib-python) (cflib) | `3a35d220` | Radio link for the flight scripts (the version cfclient `7bbe1fa3` pins) | none |
 | [bitcraze/crazyflie-clients-python](https://github.com/bitcraze/crazyflie-clients-python) | `7bbe1fa3` | cfclient | none |
 | [rl-tools/l2f](https://github.com/rl-tools/l2f) | `3c065199` | L2F simulator | none |
 | [arplaboratory/learning-to-fly](https://github.com/arplaboratory/learning-to-fly) | `d07592d5` | Learning-to-Fly reference | none |
-| [rl-tools/rl-tools](https://github.com/rl-tools/rl-tools) | not recorded | RAPTOR training (local copy at `raptor_retrain/rl_tools`) | Applied by `raptor_retrain/apply_patches.py` |
+| [rl-tools/rl-tools](https://github.com/rl-tools/rl-tools) | `6bb2fda9` | RAPTOR training (copy at `raptor_retrain/rl_tools`) | Applied by `raptor_retrain/apply_patches.py` |
 
 </details>
 
@@ -224,23 +522,7 @@ We used four copies of `crazyflie-controller`, one per policy:
 | `crazyflie-controller-l2f` | Learning-to-Fly paper policy | `crazyflie-controller-l2f.patch` | yes | `upstream_patches/crazyflie-controller-l2f_actor.h` |
 | `crazyflie-controller-l2f-td3` | TD3 actor | `crazyflie-controller-l2f-td3.patch` | no | `upstream_patches/crazyflie-controller-l2f-td3_actor.h` |
 
-To rebuild the RAPTOR-CF34 firmware, run this from the repository root:
-
-```sh
-git clone https://github.com/rl-tools/crazyflie-controller crazyflie-controller-raptor-cf
-cd crazyflie-controller-raptor-cf
-git checkout 91939de9 && git submodule update --init --recursive
-git apply ../upstream_patches/crazyflie-controller-raptor-cf.patch
-git -C external/firmware apply ../../../upstream_patches/crazyflie-firmware_locodeck.patch
-cp ../raptor_retrain/run/logs/raptor-cf34-20261106/checkpoint.h external/blob/actor.h
-cd .. && lps_flight/build_firmware.sh crazyflie-controller-raptor-cf
-```
-
-## Requirements
-
-- **Flight scripts:** cflib, a Crazyradio, and a Crazyflie 2.1 with the Loco Positioning deck and anchors.
-- **Simulation harness:** the `l2f` Python package.
-- **Report:** builds with `tectonic`; the figure scripts need numpy and matplotlib.
+Step 4 of [Setup and commands](#setup-and-commands) builds all of them.
 
 ## Safety
 
