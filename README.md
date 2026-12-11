@@ -49,14 +49,14 @@ The repository holds everything needed to answer that and to check the answer:
 
 <table>
 <tr>
-<td align="center" width="25%"><h2>8.9 cm</h2>hover RMS error<br><sub>previous RAPTOR 15.6 · stock PID 15.0</sub></td>
-<td align="center" width="25%"><h2>20.9 cm</h2>figure-eight RMS error<br><sub>previous RAPTOR 27.1 · stock PID 47.1</sub></td>
-<td align="center" width="25%"><h2>−0.7 cm</h2>mean height offset, rectangle<br><sub>previous RAPTOR −6.1 cm at a matched battery</sub></td>
-<td align="center" width="25%"><h2>0.17–0.20 s</h2>lag behind the figure-eight setpoint<br><sub>both RAPTOR policies · stock PID about 0.6 s</sub></td>
+<td align="center" valign="top" width="25%"><h3>8.9 cm</h3>hover RMS error<br><sub>previous RAPTOR 15.6 · stock PID 15.0</sub></td>
+<td align="center" valign="top" width="25%"><h3>20.9 cm</h3>figure-eight RMS error<br><sub>previous RAPTOR 27.1 · stock PID 47.1</sub></td>
+<td align="center" valign="top" width="25%"><h3>−0.7 cm</h3>height offset, rectangle<br><sub>previous RAPTOR −6.1 cm, matched battery</sub></td>
+<td align="center" valign="top" width="25%"><h3>0.17–0.20 s</h3>figure-eight lag<br><sub>both RAPTOR policies · stock PID about 0.6 s</sub></td>
 </tr>
 </table>
 
-### Tracking error on the real drone
+### Real flights
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/real-flights-dark.png">
@@ -109,19 +109,22 @@ band, 1.25–1.8, is the range this drone flies at; it slides lower as the batte
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph train["Training in simulation (RLtools)"]
-        T["96 teacher drones<br/>T/W 1.25–2.2, measured<br/>motor imbalance"] -->|soft actor-critic| P["96 teacher policies"]
-        P -->|distil| S["RAPTOR-CF34<br/>2,084-param GRU"]
+        direction LR
+        T["96 teacher drones<br/>T/W 1.25–2.2, measured<br/>motor imbalance"] -->|soft actor-critic| P["96 teacher<br/>policies"] -->|distil| S["RAPTOR-CF34<br/>2,084-param GRU"]
     end
-    S -->|"checkpoint.h → actor.h"| F["Crazyflie firmware<br/>policy at 100 Hz"]
-    subgraph fly["Real flight"]
-        G["Ground station<br/>fly_lps.py"] -->|"reference over Crazyradio"| F
-        A["8 UWB anchors<br/>two-way ranging"] -->|ranges| E["Onboard position<br/>estimate"]
-        E --> F
-        F -->|telemetry| L["runs/…/flight.csv"]
+    subgraph drone["On the Crazyflie"]
+        direction LR
+        A["8 UWB anchors<br/>two-way ranging"] -->|ranges| E["Onboard position<br/>estimate"] -->|tracking error| F["Policy<br/>at 100 Hz"] --> M["Motors"]
     end
-    G -.-|same missions and safety loop| Sim["sim_lps.py<br/>L2F simulator"]
+    subgraph ground["Ground station"]
+        direction LR
+        G["fly_lps.py<br/>missions and safety loop"] --> L["runs/…/flight.csv"]
+        G -.-|same loop| Sim["sim_lps.py<br/>L2F simulator"]
+    end
+    train -->|"checkpoint.h flashed as actor.h"| drone
+    ground <-->|"reference and keep-alive ⇄ telemetry, over Crazyradio"| drone
 ```
 
 The student sees the tracking error that our firmware computes, with sensor noise and a heading-estimate error added
